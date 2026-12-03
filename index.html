@@ -93,6 +93,8 @@ h1 span{color:#e5c6ff}
 @media(prefers-reduced-motion:reduce){@keyframes finishWhite{0%,18%{opacity:.16}100%{opacity:0}}}
 #surge{--flare:#ffd789;--glow:#c882ff;position:absolute;z-index:6;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,transparent 43%,#c176de36 77%,#e9a36263);animation:surgeFade .86s ease-out both}
 #surge[data-count="50"]{--flare:#fff0a7;--glow:#ff85c4;background:radial-gradient(ellipse at 50% 53%,transparent 38%,#f8af5b38 72%,#ff72b778)}
+#surge[data-count="100"]{--flare:#fff6b2;--glow:#fd7af6;background:radial-gradient(ellipse at 50% 53%,transparent 36%,#ac49ff50 67%,#ffbf6987)}
+#surge[data-count="100"] .surge-caption strong{text-shadow:0 3px #58254e,0 0 22px #e48bff}
 #surge[data-count="finish"]{--flare:#fff3c4;--glow:#ffcb74;background:radial-gradient(ellipse at 50% 53%,transparent 35%,#ffb14729 72%,#ffd18c7d)}
 #surge::before,#surge::after{content:"";position:absolute;pointer-events:none}
 #surge::before{inset:-12%;background:repeating-conic-gradient(from 7deg at 50% 53%,transparent 0deg 8deg,var(--flare) 8.2deg 8.6deg,transparent 9deg 13deg,var(--glow) 13.2deg 13.5deg,transparent 13.8deg 21deg);-webkit-mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);animation:surgeRays .86s ease-out both}
@@ -356,7 +358,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
-  const DEFAULT_HP = 3400, COMBO_MS = 1000, TAU = Math.PI * 2;
+  const DEFAULT_HP = 10000, COMBO_MS = 1000, TAU = Math.PI * 2;
   const CHARGE_START_MS = 120;
   const baseDamage = {tap:12, slap:14};
   const charges = [
@@ -377,7 +379,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   const milestones = [
     {count:30, bonus:240, title:'大暴击', note:659.25, pulse:[62,20,40,18,48]},
-    {count:50, bonus:520, title:'终极暴击', note:880, pulse:[73,24,48,22,61]}
+    {count:50, bonus:520, title:'终极暴击', note:880, pulse:[73,24,48,22,61]},
+    {count:100, factor:12, title:'百连暴击', note:1174.66, pulse:[115,28,70,28,90]}
   ];
   const surge = $('surge'), screenFlash = $('flash');
   let maxHp = DEFAULT_HP;
@@ -400,7 +403,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     ['#c4a2ff','#edddff'], ['#bc8dff','#f6e2ff'],
     ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6'], ['#89dcff','#efffff']
   ];
-  let focusGlow;
 
   function poseParts(wave, direction, charge) {
     const active = Math.abs(wave) > .001 || charge > 0;
@@ -424,32 +426,55 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     gather.width = Math.round(game.clientWidth*glowDpr);
     gather.height = Math.round(game.clientHeight*glowDpr);
     light.setTransform(glowDpr,0,0,glowDpr,0,0);
-    focusGlow = light.createRadialGradient(0,0,0,0,0,53);
-    for (const [stop,color] of [[0,'#fff'],[.15,'#fff9d9'],[.35,'#ffe295e8'],[.62,'#ffc26a80'],[1,'#ffae4900']])
-      focusGlow.addColorStop(stop,color);
   }
-  function paintArcs(seconds, power, quiet) {
-    const tick=quiet ? 0 : Math.floor(seconds*(11+2*power));
+  function paintArcs(seconds, radius, power, quiet) {
+    const tick=quiet ? 0 : Math.floor(seconds*(10+12*power));
     if (gesture.arcTick!==tick) {
       gesture.arcTick=tick;
-      const path=new Path2D(), count=quiet ? 2 : Math.floor(3+6*power);
+      const white=new Path2D(), purple=new Path2D();
+      const count=quiet ? 2 : 3+Math.floor(6*power);
       for (let i=0;i<count;i++) {
-        const angle=TAU*(i+Math.random())/count, dx=Math.cos(angle), dy=Math.sin(angle);
-        const radius=random(48,95+52*power);
-        path.moveTo(8*dx,8*dy);
-        for (let j=1;j<=6;j++) {
-          const r=radius*j/6, bend=random(-12,12);
-          const x=dx*r-dy*bend,y=dy*r+dx*bend;
-          path.lineTo(x,y);
-          if (j===4) { path.lineTo(x+dx*10-dy*14,y+dy*10+dx*14); path.moveTo(x,y); }
+        const path=i%2 ? purple : white;
+        const start=TAU*(i+random(-.28,.28))/count;
+        const sweep=random(.54,.85)*TAU/count;
+        for (let j=0;j<=6;j++) {
+          const u=j/6, angle=start+sweep*u;
+          const r=j===0 || j===6 ? 1 : 1+(j%2 ? -.19 : .18)*random(.65,1.35);
+          const x=r*Math.cos(angle), y=r*Math.sin(angle);
+          if (j===0) path.moveTo(x,y); else path.lineTo(x,y);
         }
       }
-      gesture.arcPath=path;
+      gesture.arcPaths=[white,purple];
     }
-    light.globalAlpha=.40+.45*power; light.strokeStyle='#7aaaff'; light.lineWidth=3+2*power;
-    light.stroke(gesture.arcPath);
-    light.globalAlpha=.75+.25*power; light.strokeStyle='#efffff'; light.lineWidth=1.1;
-    light.stroke(gesture.arcPath); light.globalAlpha=1;
+    const orbit=radius+Math.max(10,radius*.32);
+    light.save();
+    light.rotate(seconds*1.6+4.8*(seconds-3*Math.log1p(seconds/3)));
+    light.scale(orbit,orbit);
+    light.lineJoin='miter'; light.miterLimit=2;
+    for (let i=0;i<gesture.arcPaths.length;i++) {
+      const path=gesture.arcPaths[i];
+      light.strokeStyle='#130b20'; light.lineWidth=(4+power*1.4)/orbit; light.stroke(path);
+      light.strokeStyle=i ? '#b788ff' : '#fff'; light.lineWidth=(1.7+power)/orbit; light.stroke(path);
+    }
+    light.restore();
+  }
+  function paintEnergyBall(radius, feed) {
+    light.save(); light.scale(radius,radius);
+    light.beginPath(); light.arc(0,0,1,0,TAU);
+    light.fillStyle='#9251e8'; light.fill();
+    light.strokeStyle='#130b20'; light.lineWidth=3.2/radius; light.stroke();
+
+    // 硬边阴影与白色反光，保留漫画的墨线质感。
+    light.beginPath(); light.moveTo(-.9,.25);
+    light.bezierCurveTo(-.38,.71,.69,.44,.88,-.33);
+    light.bezierCurveTo(1.04,.46,.54,.94,.04,.94);
+    light.bezierCurveTo(-.44,.95,-.77,.68,-.9,.25);
+    light.fillStyle='#602ca9'; light.fill();
+    light.beginPath(); light.ellipse(-.34,-.42,.42+feed*.13,.15,-.58,0,TAU);
+    light.moveTo(.37,-.69);
+    light.ellipse(.28,-.69,.09,.07,0,0,TAU);
+    light.fillStyle='#fff'; light.fill();
+    light.restore();
   }
   // 预绘一张渐隐残影，所有蓄力粒子共用。
   const moteTrail = document.createElement('canvas');
@@ -515,28 +540,27 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     light.clearRect(0,0,game.clientWidth,game.clientHeight);
     const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
     const extra = Math.max(0,(held-charges[3].ms)/1000), power=extra/(extra+4);
-    const palette = focusColors[level];
     if (!quiet) paintMotes(held,level,x,y,game.clientWidth,game.clientHeight,power);
+    const age=Math.max(0,held-CHARGE_START_MS)/1000;
+    const growth=age/(age+1.75);
+    const baseRadius=5+Math.min(75,Math.min(game.clientWidth,game.clientHeight)*.19)*growth;
+    let feed=0;
+    if (!quiet) {
+      for (const mote of gesture.motes) {
+        const remaining=mote.distance*(1-moteProgress((held-mote.born)/mote.life));
+        const gap=Math.hypot(mote.x-x,mote.y-y);
+        feed=Math.max(feed,1-Math.abs(remaining-baseRadius)/12-gap/24);
+      }
+    }
+    const radius=baseRadius+feed*Math.min(3.5,baseRadius*.15);
     light.save(); light.translate(x,y);
     if (level===4 && typeof navigator.vibrate==='function' && held>=gesture.nextHum) {
       playPulse([Math.round(9+6*power)]);
       gesture.nextHum=held+310-85*power;
     }
-    light.lineCap = 'round';
-    light.globalCompositeOperation = 'lighter';
-    if (level>=3) {
-      light.save();
-      const breathe = 1+.085*Math.sin(seconds*4.8);
-      light.scale(breathe,breathe); light.fillStyle = focusGlow;
-      light.fillRect(-53,-53,106,106); light.restore();
-    }
-    if (level===4) paintArcs(seconds,power,quiet);
-    light.globalCompositeOperation = 'source-over';
-    light.globalAlpha=1; light.fillStyle=palette[1];
-    const ray=level>=3?24:2+level*2;
-    light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
-    light.quadraticCurveTo(2,2,0,ray); light.quadraticCurveTo(-2,2,-ray,0);
-    light.quadraticCurveTo(-2,-2,0,-ray); light.fill(); light.restore();
+    paintEnergyBall(radius,feed);
+    if (level===4) paintArcs(seconds,radius,power,quiet);
+    light.restore();
   }
   function animate(el, frames, ms) {
     if (motionPref.matches || !el.animate) return;
@@ -567,7 +591,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   function showSurge(milestone, level, now) {
     if (!surge.hidden) { surge.hidden = true; void surge.offsetWidth; }
     surge.dataset.count = milestone ? milestone.count : 'finish';
-    const caption = milestone ? milestone.count + ' 连击 · 额外 +' + milestone.bonus : charges[level-1].ready+'蓄力';
+    const caption = milestone
+      ? milestone.count + ' 连击 · ' + (milestone.factor ? '本击伤害 ×' + milestone.factor : '额外 +' + milestone.bonus)
+      : charges[level-1].ready+'蓄力';
     $('critCount').textContent = level>=3 && milestone ? charges[level-1].name+' · '+caption : caption;
     $('critTitle').textContent = milestone ? milestone.title : charges[level-1].name;
     surge.hidden = false; surgeUntil = now + 860;
@@ -709,6 +735,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
         spin:random(-9,9),angle:a,age:0,life:random(.23,.52),color:level>=2 && i%2 ? focusColors[level][0] : colors[i%colors.length],shape:i%3});
     }
     rings.push({x,y,age:0,life:big ? .37 : .22,r:(special ? 112 : big ? 83 : 47)*unit});
+    if (milestone?.count===100 && !reduced) rings.push({x,y,age:0,life:.62,r:195*unit,echo:'#f6b3ff'});
     if (level>=2 && !reduced) {
       rings.push({x,y,age:0,life:.52,r:(level===3?158:120)*unit,echo:'#ffdbab'});
       if (level===3) rings.push({x,y,age:0,life:.64,r:185*unit,echo:'#fff5dd'});
@@ -718,7 +745,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const outer = cx + side*Math.max(size*.255, Math.abs(x-cx)+font*.35);
     const inset = Math.min(width*.49, damage>=100 ? font*1.68+12 : font*1.08);
     words.push({x:clamp(outer,inset,width-inset),y:clamp(y+font*(special ? .73 : -.24),font*1.7,height-12),
-      vx:side*18,age:0,life:big ? .96 : .69,font,kind,level,special,text:'−'+damage,side});
+      vx:side*18,age:0,life:big ? .96 : .69,font,kind,level,special,century:milestone?.count===100,text:'−'+damage,side});
     if (sparks.length > 180) sparks.splice(0, sparks.length - 180);
     if (rings.length > 12) rings.shift();
     if (words.length > 10) words.shift();
@@ -770,7 +797,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       pen.translate(w.x+w.vx*k,w.y-Math.sin(k*Math.PI/2)*w.font*.94);
       pen.rotate(w.side*.075); const pop=1+.29*Math.sin(Math.min(1,k*4)*Math.PI); pen.scale(pop,pop);
       pen.font='1000 italic '+w.font+'px system-ui,sans-serif';
-      if(w.level===4){const fit=Math.min(1,width*.62/pen.measureText(w.text).width);pen.scale(fit,fit);} pen.lineWidth=(heavy||w.special)?8:6; pen.strokeStyle='#302038';
+      if(w.level===4||w.century){const fit=Math.min(1,width*.62/pen.measureText(w.text).width);pen.scale(fit,fit);} pen.lineWidth=(heavy||w.special)?8:6; pen.strokeStyle='#302038';
       pen.strokeText(w.text,1,3); pen.strokeText(w.text,0,0);
       pen.fillStyle=w.special?'#ffdf79':heavy?'#ffd1ae':'#f9e6ff'; pen.fillText(w.text,0,0);
       if (heavy && w.level<3) {
@@ -798,7 +825,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const milestone=milestones.find(m => m.count===combo);
     const tempo=combo>1 ? clamp(Math.floor((COMBO_MS-gap)/250),0,3) : 0;
     const base=heavy ? heavyDamage(level,held) : baseDamage[kind];
-    const damage=Math.round(base*multiplier(combo))+tempo+(milestone?.bonus ?? 0);
+    const damage=(Math.round(base*multiplier(combo))+tempo)*(milestone?.factor ?? 1)+(milestone?.bonus ?? 0);
     hp=Math.max(0,hp-damage); total+=damage;
     const dx=clientX-b.x, dy=clientY-b.y;
     const dir=direction || (Math.abs(dx)<12?(hits%2?1:-1):dx<0?1:-1);
