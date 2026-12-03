@@ -852,6 +852,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   function smack(kind, milestone, level) {
     if (!audible || !audio || audio.state==='closed' || !master || !noise) return;
+    dipMusicOnHit();
     const t = audio.currentTime, heavy = kind === 'heavy';
     const pitch = 2 ** (Math.min(combo - 1, 36) / 27);
     if (kind === 'slap') {
@@ -1225,6 +1226,110 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   });
   window.addEventListener('resize',resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(arena);
+  // 原创八小节：短拨弦问一句，低音和反拍和弦接一句。
+  function makeDevilTheme() {
+    const rate = 24000, beat = 60 / 128;
+    const buffer = audio.createBuffer(1, Math.round(32 * beat * rate), rate);
+    const samples = buffer.getChannelData(0);
+    const wave = new Float32Array(2048);
+    for (let i = 0; i < wave.length; i++) wave[i] = Math.sin(i * TAU / wave.length);
+    function note(at, midi, beats, strength, harmonics) {
+      const first = Math.round(at * beat * rate);
+      const count = Math.min(Math.round(beats * beat * rate), samples.length - first);
+      const increment = wave.length * 440 * 2 ** ((midi - 69) / 12) / rate;
+      const decay = Math.exp(-1.75 / count);
+      const attack = .005 * rate, release = .036 * rate;
+      let body = strength;
+      for (let i = 0; i < count; i++) {
+        const phase = i * increment;
+        const tone = wave[phase & 2047] + harmonics[0] * wave[(2 * phase) & 2047]
+          + harmonics[1] * wave[(3 * phase) & 2047];
+        const edge = Math.min(1, i / attack, (count - i - 1) / release);
+        samples[first + i] += tone * body * edge;
+        body *= decay;
+      }
+    }
+    const lead = [.30, .19], bass = [.55, .30], chop = [.18, .10];
+    // 每一行是一小节：[八分音符格，音高，时值（拍）]。
+    const tune = [
+      [[0,74,.60],[2,71,.32],[3,72,.23],[4,74,.48],[7,67,.28]],
+      [[0,71,.50],[2,74,.28],[3,78,.26],[5,79,.61]],
+      [[0,76,.54],[2,72,.34],[4,69,.45],[6,72,.30],[7,73,.20]],
+      [[0,74,.65],[3,69,.32],[5,66,.47]],
+      [[0,74,.48],[2,71,.28],[3,72,.23],[4,74,.48],[6,79,.56]],
+      [[1,78,.32],[2,76,.49],[4,73,.40],[6,69,.52]],
+      [[0,72,.47],[2,69,.35],[3,72,.25],[5,74,.55]],
+      [[0,78,.37],[1,79,.22],[2,78,.50],[5,74,.33],[7,66,.25]]
+    ];
+    const backing = [
+      [43,50,59,62],[43,50,59,64],[48,55,60,64],[50,57,60,66],
+      [43,50,59,62],[45,52,61,67],[50,57,60,66],[50,57,60,66]
+    ];
+    for (let bar = 0; bar < tune.length; bar++) {
+      const downbeat = bar * 4, [root, fifth, low, high] = backing[bar];
+      for (const [slot, midi, length] of tune[bar]) {
+        note(downbeat + slot / 2 + (slot % 2) * .055, midi, length, .40, lead);
+      }
+      note(downbeat, root, .76, .20, bass);
+      note(downbeat + 2, fifth, .60, .17, bass);
+      for (const upbeat of [.555, 2.555]) {
+        note(downbeat + upbeat, low, .30, .11, chop);
+        note(downbeat + upbeat, high, .26, .10, chop);
+      }
+    }
+    return buffer;
+  }
+
+  let musicUnlocked = false, musicAway = false;
+  let musicBuffer, musicPlayer, musicStarted = 0, musicOffset = 0;
+  function syncMusic() {
+    if (!musicUnlocked || !audible || !master || musicAway || document.hidden) {
+      if (!musicPlayer) return;
+      const now = audio.currentTime;
+      musicOffset = (musicOffset + Math.max(0, now - musicStarted)) % musicBuffer.duration;
+      musicPlayer.gain.gain.cancelScheduledValues(now);
+      musicPlayer.gain.gain.setTargetAtTime(0, now, .002);
+      musicPlayer.source.stop(now + .012);
+      musicPlayer = null;
+      return;
+    }
+    if (musicPlayer) return;
+    musicBuffer ??= makeDevilTheme();
+    const source = audio.createBufferSource(), gain = audio.createGain();
+    source.buffer = musicBuffer; source.loop = true;
+    source.connect(gain); gain.connect(master);
+    musicStarted = audio.currentTime;
+    gain.gain.setValueAtTime(0, musicStarted);
+    gain.gain.setTargetAtTime(.90, musicStarted, .004);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start(musicStarted, musicOffset);
+    musicPlayer = {source, gain};
+  }
+  // 只在拳响的起音处给音乐让位，随后恢复原音量。
+  function dipMusicOnHit() {
+    if (!musicPlayer) return;
+    const level = musicPlayer.gain.gain, now = audio.currentTime;
+    level.cancelScheduledValues(now);
+    level.setTargetAtTime(.44, now, .003);
+    level.setTargetAtTime(.90, now + .052, .028);
+  }
+  function musicGesture(event) {
+    if (!event.isTrusted || document.hidden) return;
+    if (event.type !== 'click' && event.target.closest?.('#sound')) return;
+    musicUnlocked = true;
+    if (audible && audio?.state !== 'running') wakeAudio();
+    syncMusic();
+  }
+  for (const event of ['pointerdown', 'pointerup', 'click'])
+    document.addEventListener(event, musicGesture, {passive:true});
+  function restoreMusic() {
+    if (musicUnlocked && audible && !document.hidden && !musicAway && audio?.state !== 'running') wakeAudio();
+    syncMusic();
+  }
+  document.addEventListener('visibilitychange', restoreMusic);
+  window.addEventListener('pagehide', () => { musicAway = true; syncMusic(); });
+  window.addEventListener('pageshow', () => { musicAway = false; restoreMusic(); });
+
   reset();
 })();
 </script>
