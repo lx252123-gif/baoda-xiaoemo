@@ -290,13 +290,25 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
                 <g class="face f0"><use href="#idleFace"/></g>
                 <g class="face f1">
                   <g fill="#7539a8"><rect x="426" y="466" width="114" height="40" rx="14" transform="rotate(15 483 486)"/><rect x="644" y="443" width="139" height="43" rx="14" transform="rotate(-13 715 464)"/></g>
-                  <path d="M431 535Q472 523 526 546C530 566 522 595 505 602C484 611 451 606 436 599C423 590 419 553 431 535Z" fill="#fffaf0"/>
-                  <ellipse cx="492" cy="567" rx="19" ry="29" fill="#4b3353"/>
-                  <path d="M655 515C681 503 734 509 756 532C774 550 770 596 756 614C742 630 689 629 663 617C643 607 641 535 655 515Z" fill="#fffaf0"/>
-                  <ellipse cx="697" cy="571" rx="23" ry="36" fill="#4b3353"/>
-                  <path d="M541 666Q572 632 607 653L628 666Q631 679 615 681L553 683Q538 682 541 666Z" fill="#765074"/>
-                  <path d="M549 667Q581 644 606 658L618 667Q584 662 549 672Z" fill="#fff4e5"/>
-                  <use href="#tear" transform="translate(422 575) rotate(17) scale(.62)"/>
+                  <defs>
+                    <path id="f1LeftEye" d="M457 493C478 493 519 503 534 518C549 532 548 553 545 577C541 612 529 630 502 631C472 633 435 628 420 614C402 597 404 571 408 546C414 515 429 493 457 493Z" transform="translate(-0.6342847 6.6585759)"/>
+                    <clipPath id="f1LidClip"><use href="#f1LeftEye"/></clipPath>
+                  </defs>
+                  <g fill="#fffaf0">
+                    <use href="#f1LeftEye"/>
+                    <path d="M696 521C736 520 763 522 776 542C790 564 786 600 778 624C770 649 753 659 719 658C681 657 647 653 630 638C614 623 615 600 619 575C626 537 646 523 696 521Z" transform="translate(6.1267860 -21.9434145)"/>
+                  </g>
+                  <g fill="#49334f">
+                    <path d="M504 517C523 517 534 530 532 551L528 583C525 602 514 613 498 612C479 611 470 599 472 576L476 546C479 527 486 518 504 517Z" transform="translate(-9.9798069 2.4686038)"/>
+                    <path d="M701 538C719 538 730 551 729 573L726 606C723 626 712 636 694 633C674 631 666 620 668 598L671 565C674 547 683 538 701 538Z" transform="translate(-1.3824185 -14.7619669)"/>
+                  </g>
+                  <g clip-path="url(#f1LidClip)">
+                    <path d="M392 488H557V560C520 577 461 579 395 557Z" fill="#c18aeb"/>
+                    <path d="M395 557C461 579 520 577 557 560" fill="none" stroke="#975fbd" stroke-width="7" stroke-linecap="round"/>
+                  </g>
+                  <path d="M399 508C400 486 406 466 423 454C438 444 458 448 470 461C482 474 487 494 483 511C478 524 454 527 430 524C411 522 398 518 399 508Z" fill="#ce93e6"/>
+                  <path d="M413 484Q418 464 436 461" fill="none" stroke="#e5b9f0" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M552 670Q580 647 616 671" fill="none" stroke="#865482" stroke-width="15" stroke-linecap="round"/>
                 </g>
                 <g class="face f2">
                   <path d="M412 521Q471 514 541 552Q554 615 514 623Q454 634 425 607Q406 584 412 521ZM621 557Q684 535 781 514Q794 571 768 611Q734 638 654 623Q623 616 621 589Z" fill="#fff7e8"/>
