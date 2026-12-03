@@ -85,7 +85,8 @@ h1 span{color:#e5c6ff}
 #shadow{position:absolute;left:50%;top:calc(53% + var(--size,280px)*.293);width:calc(var(--size,280px)*.54);height:calc(var(--size,280px)*.075);border-radius:50%;background:radial-gradient(ellipse,#382044a8,transparent 72%);transform:translateX(-50%)}
 #fx{z-index:3}
 #charge{position:absolute;z-index:4;left:50%;bottom:3%;transform:translateX(-50%);color:#fff0ce;background:#382044eb;border:1px solid #f3cdffa8;box-shadow:0 0 15px #dca7ff38;border-radius:20px;padding:5px 14px;font-size:13px;white-space:nowrap}
-#gather{position:absolute;z-index:4;left:0;top:0;pointer-events:none;will-change:transform}
+#gather{position:absolute;z-index:4;inset:0;width:100%;height:100%;pointer-events:none}
+.hp-label button{padding:0;border:0;border-bottom:1px dotted currentColor;background:none;font:inherit;color:inherit;white-space:nowrap}
 #flash{z-index:6;background:radial-gradient(ellipse,#fff8ff,#ffe6f8 65%,#e3c9ff);opacity:0}
 #game.finishing::after{content:"";position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none;animation:finishWhite .325s linear}
 @keyframes finishWhite{0%,18%{opacity:1}100%{opacity:0}}
@@ -152,13 +153,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
         </button>
       </div></div>
       <div class="hud glass">
-        <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><b id="hp"></b> / <span id="hpMax"></span></span></div>
+        <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><button id="editHp" type="button" aria-label="修改最大血量" title="修改最大血量"><b id="hp"></b> / <span id="hpMax"></span></button></span></div>
         <div class="meter" id="meter" role="progressbar" aria-label="小恶魔血量" aria-valuemin="0"><i></i><b></b></div>
         <div class="chain-info"><b id="damageRate"></b><span id="nextCrit"></span></div></div>
         <div class="right"><small>连击</small><strong id="comboOut">×0</strong><div class="fuse"><div id="fuse"></div></div></div>
       </div>
     </header>
-    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇。按住 0.65、1.45、2.6、4 秒依次进入四档，四档可继续蓄力增伤，松手出拳。键盘可用空格出拳或蓄力。">
+    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇。按住 0.3、0.8、1.5、2.2 秒依次进入四档，四档可继续蓄力增伤，松手出拳。键盘可用空格出拳或蓄力。">
       <svg class="scenery" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
         <defs><path id="glint" d="M0-8Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-8Z"/></defs>
         <g fill="none" stroke="#ddb4ff" stroke-width="1" opacity=".23"><path d="m22 145 17-24 21 4 13-19m242 275 15 16 27-7"/><circle cx="39" cy="121" r="2"/><circle cx="330" cy="397" r="2.5"/></g>
@@ -328,7 +329,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       <ul class="play-notes">
         <li><span id="tap" aria-hidden="true">·</span>轻点屏幕，出一记轻拳。</li>
         <li><span id="slap" aria-hidden="true">·</span>来回划过小恶魔，每划过一次算一掌。</li>
-        <li><span id="heavy" aria-hidden="true">·</span>长按松手出拳，4 秒起聚雷，蓄得越久打得越重。</li>
+        <li><span id="heavy" aria-hidden="true">·</span>长按松手出拳，2.2 秒起聚雷，蓄得越久打得越重。</li>
       </ul>
       <small class="tally">本轮伤害 <strong id="total">0</strong></small>
     </footer>
@@ -355,14 +356,14 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
-  const HP = 3400, COMBO_MS = 1000, TAU = Math.PI * 2;
+  const DEFAULT_HP = 3400, COMBO_MS = 1000, TAU = Math.PI * 2;
   const CHARGE_START_MS = 120;
   const baseDamage = {tap:12, slap:14};
   const charges = [
-    {ms:650, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
-    {ms:1450, damage:48, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
-    {ms:2600, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]},
-    {ms:4000, damage:160, name:'雷霆破界', ready:'四档', pulse:[175,35,110,28,190]}
+    {ms:300, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
+    {ms:800, damage:48, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
+    {ms:1500, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]},
+    {ms:2200, damage:160, name:'雷霆破界', ready:'四档', pulse:[175,35,110,28,190]}
   ];
   function chargeLevel(ms) {
     let level = 0;
@@ -371,15 +372,15 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   function heavyDamage(level, held) {
     const charge=charges[level-1];
-    return charge.damage + (level===4 ? Math.floor(Math.max(0,held-charge.ms)*.085) : 0);
+    const extra=Math.max(0,held-charge.ms)/1000;
+    return charge.damage + (level===4 ? Math.floor(35*extra**2) : 0);
   }
   const milestones = [
     {count:30, bonus:240, title:'大暴击', note:659.25, pulse:[62,20,40,18,48]},
     {count:50, bonus:520, title:'终极暴击', note:880, pulse:[73,24,48,22,61]}
   ];
   const surge = $('surge'), screenFlash = $('flash');
-  $('hpMax').textContent = HP;
-  meter.setAttribute('aria-valuemax', HP);
+  let maxHp = DEFAULT_HP;
   const phases = [
     [.78, '得意', '#deb5ff', ['就这？', '没吃饭吗？', '继续，我看着呢。']],
     [.53, '吃痛', '#f4c0e8', ['嘶！刚才那下不算。', '你还真打啊？', '我嘴硬，脸可不硬！']],
@@ -395,24 +396,10 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
   let flinchUntil = 0, posing = false;
   const gather = $('gather'), light = gather.getContext('2d'), chargeLabel = $('charge');
-  const focusRadius = 274;
-  gather.style.width = gather.style.height = focusRadius*2 + 'px';
-  const motes = Array.from({length:42}, (_, i) => ({
-    angle:i*2.39996, offset:Math.random(), speed:random(.74,1.32), reach:random(.62,1), width:random(1,2.3)
-  }));
   const focusColors = [
     ['#c4a2ff','#edddff'], ['#bc8dff','#f6e2ff'],
     ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6'], ['#89dcff','#efffff']
   ];
-  // 各档辉光只画一次，动画里复用小贴图。
-  const glowDots = focusColors.map(([color]) => {
-    const dot=document.createElement('canvas'); dot.width=dot.height=32;
-    const ctx=dot.getContext('2d'), g=ctx.createRadialGradient(16,16,0,16,16,16);
-    g.addColorStop(0,'#fff'); g.addColorStop(.14,'#fff');
-    g.addColorStop(.32,color+'e6'); g.addColorStop(.62,color+'60'); g.addColorStop(1,color+'00');
-    ctx.fillStyle=g; ctx.fillRect(0,0,32,32);
-    return dot;
-  });
   let focusGlow;
 
   function poseParts(wave, direction, charge) {
@@ -434,8 +421,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
     const glowDpr = Math.min(1.25,dpr);
-    gather.width = gather.height = Math.round(2*focusRadius*glowDpr);
-    light.setTransform(glowDpr,0,0,glowDpr,gather.width/2,gather.height/2);
+    gather.width = Math.round(game.clientWidth*glowDpr);
+    gather.height = Math.round(game.clientHeight*glowDpr);
+    light.setTransform(glowDpr,0,0,glowDpr,0,0);
     focusGlow = light.createRadialGradient(0,0,0,0,0,53);
     for (const [stop,color] of [[0,'#fff'],[.15,'#fff9d9'],[.35,'#ffe295e8'],[.62,'#ffc26a80'],[1,'#ffae4900']])
       focusGlow.addColorStop(stop,color);
@@ -463,6 +451,39 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     light.globalAlpha=.75+.25*power; light.strokeStyle='#efffff'; light.lineWidth=1.1;
     light.stroke(gesture.arcPath); light.globalAlpha=1;
   }
+  function paintMotes(held, level, x, y, w, h, power) {
+    const motes=gesture.motes;
+    let active=0;
+    for (let i=0;i<motes.length;i++) {
+      if (held>=motes[i].born+motes[i].life) continue;
+      motes[active++]=motes[i];
+    }
+    motes.length=active;
+    if (held>=gesture.nextMote) {
+      gesture.nextMote=held+Math.max(28,74-level*9-10*power);
+      for (let i=0;i<2 && motes.length<42;i++) {
+        const fromX=random(0,w), fromY=random(0,h);
+        const distance=Math.hypot(x-fromX,y-fromY);
+        if (distance<16) continue;
+        motes.push({fromX,fromY,x,y,born:held,life:random(510,830)/(1+level*.10+power*.6),
+          ux:(x-fromX)/distance,uy:(y-fromY)/distance,distance,width:random(2,4.4)});
+      }
+    }
+    light.beginPath();
+    for (const m of motes) {
+      const t=(held-m.born)/m.life;
+      // 前半程缓行，后半程猛冲，出生时锁定这条直线的终点。
+      const progress=t<.58 ? t*.25 : .145+.855*((t-.58)/.42)**1.65;
+      const px=m.fromX+(m.x-m.fromX)*progress, py=m.fromY+(m.y-m.fromY)*progress;
+      const tail=Math.min(m.distance*progress,3+progress*25);
+      const ox=-m.uy*m.width, oy=m.ux*m.width;
+      light.moveTo(px,py); light.lineTo(px-m.ux*4+ox,py-m.uy*4+oy);
+      light.lineTo(px-m.ux*(tail+5),py-m.uy*(tail+5));
+      light.lineTo(px-m.ux*4-ox,py-m.uy*4-oy); light.closePath();
+    }
+    light.fillStyle='#fff'; light.strokeStyle='#08070b'; light.lineWidth=2;
+    light.fill(); light.stroke();
+  }
   function paintCharge(held, level) {
     const visible = held >= CHARGE_START_MS;
     gather.hidden = chargeLabel.hidden = !visible;
@@ -472,20 +493,16 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (chargeLabel.textContent !== label) chargeLabel.textContent = label;
     const box = game.getBoundingClientRect();
     const x = gesture.tipX-box.left, y = gesture.tipY-box.top;
-    gather.style.transform = 'translate('+(x-focusRadius)+'px,'+(y-focusRadius)+'px)';
-    light.clearRect(-focusRadius,-focusRadius,focusRadius*2,focusRadius*2);
+    light.clearRect(0,0,game.clientWidth,game.clientHeight);
     const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
     const extra = Math.max(0,(held-charges[3].ms)/1000), power=extra/(extra+4);
-    const palette = focusColors[level], reach = 116+Math.min(3,level)*50;
-    // 累积相位让粒子持续加速，长蓄力时粒子数保持固定。
-    const travel=quiet ? 0 : level===4
-      ? 4*1.39+extra*1.52+.55*((extra+1)*Math.log1p(extra)-extra)
-      : seconds*(1+level*.13);
+    const palette = focusColors[level];
+    if (!quiet) paintMotes(held,level,x,y,game.clientWidth,game.clientHeight,power);
+    light.save(); light.translate(x,y);
     if (level===4 && typeof navigator.vibrate==='function' && held>=gesture.nextHum) {
       playPulse([Math.round(9+6*power)]);
       gesture.nextHum=held+310-85*power;
     }
-    const count = Math.min(motes.length, quiet ? 6+level*2 : 12+level*10);
     light.lineCap = 'round';
     light.globalCompositeOperation = 'lighter';
     if (level>=3) {
@@ -494,27 +511,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       light.scale(breathe,breathe); light.fillStyle = focusGlow;
       light.fillRect(-53,-53,106,106); light.restore();
     }
-    for (let i=0;i<count;i++) {
-      const m=motes[i], u=(m.offset+travel*m.speed)%1;
-      const back=Math.max(0,u-.055-level*.009), turn=.65+level*.15;
-      const angle=m.angle+turn*u, r=reach*m.reach*(1-u)**1.16;
-      const tailAngle=m.angle+turn*back, tailR=reach*m.reach*(1-back)**1.16;
-      const px=Math.cos(angle)*r, py=Math.sin(angle)*r;
-      light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
-      const tx=Math.cos(tailAngle)*tailR, ty=Math.sin(tailAngle)*tailR;
-      light.strokeStyle=palette[i%2]; light.lineWidth=m.width+.22*level;
-      light.beginPath(); light.moveTo(tx,ty);
-      light.lineTo(px,py); light.stroke();
-      const radius=4+m.width+level*1.4;
-      light.drawImage(glowDots[level],px-radius,py-radius,2*radius,2*radius);
-    }
     if (level===4) paintArcs(seconds,power,quiet);
     light.globalCompositeOperation = 'source-over';
     light.globalAlpha=1; light.fillStyle=palette[1];
     const ray=level>=3?24:2+level*2;
     light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
     light.quadraticCurveTo(2,2,0,ray); light.quadraticCurveTo(-2,2,-ray,0);
-    light.quadraticCurveTo(-2,-2,0,-ray); light.fill();
+    light.quadraticCurveTo(-2,-2,0,-ray); light.fill(); light.restore();
   }
   function animate(el, frames, ms) {
     if (motionPref.matches || !el.animate) return;
@@ -551,7 +554,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     surge.hidden = false; surgeUntil = now + 860;
   }
   function hud(now, fresh) {
-    const fraction = hp / HP;
+    const fraction = hp / maxHp;
+    $('hpMax').textContent = maxHp;
+    meter.setAttribute('aria-valuemax', maxHp);
     $('hp').textContent = hp; $('total').textContent = total; comboHud();
     meter.setAttribute('aria-valuenow', hp);
     for (const bar of meter.children) bar.style.transform = 'scaleX(' + fraction + ')';
@@ -817,7 +822,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const r=document.createElement('i'), box=game.getBoundingClientRect();
     r.className='ripple'; r.style.left=(x-box.left)+'px'; r.style.top=(y-box.top)+'px';
     game.append(r); setTimeout(()=>r.remove(),460);
-    gesture={id,x,y,tipX:x,tipY:y,startX:x,startY:y,start,nextHum:0,savedCombo:combo,swipe:false,latched:false,raw:false,
+    gesture={id,x,y,tipX:x,tipY:y,startX:x,startY:y,start,nextHum:0,nextMote:0,motes:[],savedCombo:combo,swipe:false,latched:false,raw:false,
       travel:0,hit:false,ux:0,uy:0,furthest:0};
   }
   function clearGesture() {
@@ -938,7 +943,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (!frameId && !document.hidden) { previous=performance.now(); frameId=requestAnimationFrame(frame); }
   }
   function reset() {
-    clearGesture(); hp=HP; total=combo=best=hits=heavies=0; phase=-1; mode='play';
+    clearGesture(); hp=maxHp; total=combo=best=hits=heavies=0; phase=-1; mode='play';
     delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
     lastHit=flashAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
     game.classList.remove('finishing','ink-hit'); screenFlash.style.opacity='0';
@@ -947,6 +952,14 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     camera.inert=false; camera.style.transform=''; $('end').hidden=true;
     hud(performance.now(),true); resize(); run();
   }
+  $('editHp').onclick=()=>{
+    clearGesture();
+    const input=window.prompt('输入新的最大血量（正整数）。确认后以新血量开始一轮。',String(maxHp));
+    if (input===null || !/^[0-9]+$/.test(input.trim())) return;
+    const value=Number(input.trim());
+    if (!Number.isSafeInteger(value) || value<=0 || value===maxHp) return;
+    maxHp=value; reset();
+  };
   $('again').onclick=()=>{ reset(); arena.focus({preventScroll:true}); };
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden) { pendingPulse=null; clearGesture(); cancelAnimationFrame(frameId); frameId=0; }
