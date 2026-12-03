@@ -432,12 +432,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   function vibrateHit(kind) {
     if (typeof navigator.vibrate !== 'function') return;
-    const step = Math.min(combo - 1, 8), base = kind === 'slap' ? 45 : 30;
+    const step = Math.min(combo - 1, 8), base = kind === 'slap' ? 25 : 15;
     let pulse = base;
-    if (hp === 0) pulse = [90, 40, 125, 45, 245];
-    else if (kind === 'heavy') pulse = [60 + step * 3, 30, 110 + step * 3];
-    else if (combo >= 6) pulse = [base + step * 3, 20, 30 + step * 3, 25, 35 + step * 3];
-    else if (combo >= 2) pulse = [base + step * 3, 22, 25 + step * 3];
+    if (hp === 0) pulse = [60, 40, 90, 45, 180];
+    else if (kind === 'heavy') pulse = [35 + step * 2, 25, 55 + step * 2];
+    else if (combo >= 6) pulse = [base + step * 2, 15, 20 + step * 2, 18, 22 + step * 2];
+    else if (combo >= 2) pulse = [base + step * 2, 15, 15 + step * 2];
     const sent = playPulse(pulse);
     pendingPulse = !sent && kind === 'slap' && gesture && navigator.userActivation?.hasBeenActive === false
       ? {id:gesture.id, pulse} : null;
