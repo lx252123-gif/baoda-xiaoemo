@@ -431,7 +431,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const count = quiet ? 6+level*2 : 13+level*13;
     light.lineCap = 'round';
     light.globalCompositeOperation = 'lighter';
-    light.shadowColor = palette[1]; light.shadowBlur = 14+level*7;
     if (level===3) {
       light.save();
       const breathe = 1+.085*Math.sin(seconds*4.8);
@@ -445,12 +444,16 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       const tailAngle=m.angle+turn*back, tailR=reach*m.reach*(1-back)**1.16;
       const px=Math.cos(angle)*r, py=Math.sin(angle)*r;
       light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
+      const tx=Math.cos(tailAngle)*tailR, ty=Math.sin(tailAngle)*tailR;
+      light.strokeStyle=palette[0]; light.lineWidth=(m.width+.22*level)*3.4; light.globalAlpha*=.32;
+      light.beginPath(); light.moveTo(tx,ty); light.lineTo(px,py); light.stroke();
+      light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
       light.strokeStyle=palette[i%2]; light.lineWidth=m.width+.22*level;
-      light.beginPath(); light.moveTo(Math.cos(tailAngle)*tailR,Math.sin(tailAngle)*tailR);
+      light.beginPath(); light.moveTo(tx,ty);
       light.lineTo(px,py); light.stroke();
       light.fillStyle='#ffffff'; light.beginPath(); light.arc(px,py,1.9+level*.55,0,6.2832); light.fill();
     }
-    light.shadowBlur = 0; light.globalCompositeOperation = 'source-over';
+    light.globalCompositeOperation = 'source-over';
     light.globalAlpha=1; light.fillStyle=palette[1];
     const ray=level===3?24:2+level*2;
     light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
