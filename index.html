@@ -451,6 +451,27 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     light.globalAlpha=.75+.25*power; light.strokeStyle='#efffff'; light.lineWidth=1.1;
     light.stroke(gesture.arcPath); light.globalAlpha=1;
   }
+  // 预绘一张渐隐残影，所有蓄力粒子共用。
+  const moteTrail = document.createElement('canvas');
+  moteTrail.width=128; moteTrail.height=20;
+  {
+    const brush=moteTrail.getContext('2d');
+    for (const [rgb,inset] of [['8,7,11',0],['255,255,255',2]]) {
+      const fade=brush.createLinearGradient(0,0,128,0);
+      fade.addColorStop(0,'rgba('+rgb+',0)');
+      fade.addColorStop(.4,'rgba('+rgb+',.27)');
+      fade.addColorStop(.78,'rgba('+rgb+',.82)');
+      fade.addColorStop(1,'rgb('+rgb+')');
+      brush.fillStyle=fade;
+      brush.beginPath();
+      brush.moveTo(0,10); brush.lineTo(113,1+inset);
+      brush.lineTo(128-2*inset,10); brush.lineTo(113,19-inset);
+      brush.closePath(); brush.fill();
+    }
+  }
+  function moteProgress(t) {
+    return t<.58 ? t*.25 : .145+.855*((t-.58)/.42)**1.65;
+  }
   function paintMotes(held, level, x, y, w, h, power) {
     const motes=gesture.motes;
     let active=0;
@@ -469,20 +490,18 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
           ux:(x-fromX)/distance,uy:(y-fromY)/distance,distance,width:random(2,4.4)});
       }
     }
-    light.beginPath();
     for (const m of motes) {
-      const t=(held-m.born)/m.life;
-      // 前半程缓行，后半程猛冲，出生时锁定这条直线的终点。
-      const progress=t<.58 ? t*.25 : .145+.855*((t-.58)/.42)**1.65;
+      const t=(held-m.born)/m.life, progress=moteProgress(t);
       const px=m.fromX+(m.x-m.fromX)*progress, py=m.fromY+(m.y-m.fromY)*progress;
-      const tail=Math.min(m.distance*progress,3+progress*25);
-      const ox=-m.uy*m.width, oy=m.ux*m.width;
-      light.moveTo(px,py); light.lineTo(px-m.ux*4+ox,py-m.uy*4+oy);
-      light.lineTo(px-m.ux*(tail+5),py-m.uy*(tail+5));
-      light.lineTo(px-m.ux*4-ox,py-m.uy*4-oy); light.closePath();
+      // 以最近 110 毫秒的路程作为尾长，缓行短，冲刺长。
+      const past=moteProgress(Math.max(0,t-110/m.life));
+      const tail=8+Math.min(172,m.distance*(progress-past));
+      const thickness=2*m.width+2;
+      light.save();
+      light.transform(m.ux,m.uy,-m.uy,m.ux,px,py);
+      light.drawImage(moteTrail,-tail,-thickness/2,tail,thickness);
+      light.restore();
     }
-    light.fillStyle='#fff'; light.strokeStyle='#08070b'; light.lineWidth=2;
-    light.fill(); light.stroke();
   }
   function paintCharge(held, level) {
     const visible = held >= CHARGE_START_MS;
