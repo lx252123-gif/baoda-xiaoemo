@@ -64,10 +64,7 @@ h1 span{color:#e5c6ff}
 #devil[data-phase="2"] .heat{opacity:.39}
 #devil[data-phase="2"] .anger-sign,#devil[data-phase="3"] .tears,#devil[data-phase="4"] .dizzy{opacity:1}
 #devil[data-hit] .rest-faces,#devil[data-ko] .rest-faces{opacity:0;transition-duration:.035s}
-#devil[data-hit][data-phase="0"] .hit-light,#devil[data-hit][data-phase="1"] .hit-light,
-#devil[data-hit][data-phase="2"] .hit-braced,
-#devil[data-hit][data-phase="3"] .hit-wobbly,#devil[data-hit][data-phase="4"] .hit-wobbly,
-#devil[data-ko]:not([data-hit]) .ko-face{opacity:1;transition-duration:.035s}
+#devil[data-hit="tap"] .hit-tap,#devil[data-hit="slap"] .hit-slap,#devil[data-hit="heavy"] .hit-heavy,#devil[data-ko]:not([data-hit]) .ko-face{opacity:1;transition-duration:.035s}
 .brow-line,.eye-line,.lip-line,.cheek-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .brow-line{stroke:#7137a3;stroke-width:38}.eye-line{stroke:#513451;stroke-width:20}.lip-line{stroke:#865482;stroke-width:17}.cheek-line{stroke:#e9a2dc;stroke-width:9}
 #headRecoil,#tailRecoil,#feetRecoil,.arm,.tail-idle,.blink{transform-box:fill-box}
@@ -76,40 +73,13 @@ h1 span{color:#e5c6ff}
 #devil[data-phase="3"] .arm-l{transform:rotate(12deg) translateY(-8px)}#devil[data-phase="3"] .arm-r{transform:rotate(15deg) translateY(-12px)}
 .blink{transform-origin:center;animation:blink 5.3s infinite}.tail-idle{animation:tailWag 3.3s ease-in-out infinite}
 .lip-smirk{opacity:0;animation:smirk 5.3s ease-in-out infinite}.lip-rest{animation:restMouth 5.3s ease-in-out infinite}
-.orbit-star{transform-origin:0 0}
-.orbit-back .orbit-star{opacity:0}
-#devil[data-phase="4"] .orbit-front .orbit-star{animation:dizzyOrbit 2.35s linear var(--orbit-delay) infinite,dizzyFront 2.35s step-end var(--orbit-delay) infinite}
-#devil[data-phase="4"] .orbit-back .orbit-star{animation:dizzyOrbit 2.35s linear var(--orbit-delay) infinite,dizzyBack 2.35s step-end var(--orbit-delay) infinite}
-@keyframes dizzyFront{0%{opacity:1}50%,100%{opacity:0}}
-@keyframes dizzyBack{0%{opacity:0}50%,100%{opacity:.78}}
+.stars{transform-origin:160px 19px}#devil[data-phase="4"] .stars{animation:orbit .82s ease-in-out infinite alternate}
 #devil[data-phase="3"] .teardrop{animation:teardrop 1.12s ease-in infinite}#devil[data-phase="3"] .second{animation-delay:-.54s}
-#devil[data-hit][data-phase="3"],#devil[data-hit][data-phase="4"]{--pain-pallor:.42}
-#devil[data-hit][data-phase="3"] .pain-tremble,#devil[data-hit][data-phase="4"] .pain-tremble{animation:painTremble .12s ease-in-out infinite alternate}
-@keyframes painTremble{from{transform:translate(-3px,1px)}to{transform:translate(3px,-2px)}}
-@media(prefers-reduced-motion:reduce){#devil .pain-tremble{animation:none!important}}
 @keyframes blink{0%,77%,81%,100%{transform:scaleY(1)}79%{transform:scaleY(.09)}}
 @keyframes tailWag{0%,100%{transform:rotate(0)}45%{transform:rotate(-3deg)}75%{transform:rotate(2deg)}}
 @keyframes smirk{0%,47%,93%,100%{opacity:0}56%,83%{opacity:1}}
 @keyframes restMouth{0%,47%,93%,100%{opacity:1}56%,83%{opacity:0}}
-@keyframes dizzyOrbit{
-  0%{transform:translate(239.00px,29.00px) rotate(20.00deg) scale(1.040)}
-  6.25%{transform:translate(232.91px,35.81px) rotate(18.48deg) scale(1.178)}
-  12.5%{transform:translate(215.57px,42.19px) rotate(14.14deg) scale(1.295)}
-  18.75%{transform:translate(189.61px,47.18px) rotate(7.65deg) scale(1.373)}
-  25%{transform:translate(159.00px,50.00px) rotate(0.00deg) scale(1.400)}
-  31.25%{transform:translate(128.39px,50.24px) rotate(-7.65deg) scale(1.373)}
-  37.5%{transform:translate(102.43px,47.85px) rotate(-14.14deg) scale(1.295)}
-  43.75%{transform:translate(85.09px,43.20px) rotate(-18.48deg) scale(1.178)}
-  50%{transform:translate(79.00px,37.00px) rotate(-20.00deg) scale(1.040)}
-  56.25%{transform:translate(85.09px,30.19px) rotate(-18.48deg) scale(0.902)}
-  62.5%{transform:translate(102.43px,23.81px) rotate(-14.14deg) scale(0.785)}
-  68.75%{transform:translate(128.39px,18.82px) rotate(-7.65deg) scale(0.707)}
-  75%{transform:translate(159.00px,16.00px) rotate(-0.00deg) scale(0.680)}
-  81.25%{transform:translate(189.61px,15.76px) rotate(7.65deg) scale(0.707)}
-  87.5%{transform:translate(215.57px,18.15px) rotate(14.14deg) scale(0.785)}
-  93.75%{transform:translate(232.91px,22.80px) rotate(18.48deg) scale(0.902)}
-  100%{transform:translate(239.00px,29.00px) rotate(20.00deg) scale(1.040)}
-}
+@keyframes orbit{from{transform:translateX(-6px) rotate(-5deg)}to{transform:translateX(6px) rotate(5deg)}}
 @keyframes teardrop{0%{opacity:0;transform:translateY(-5px)}20%,55%{opacity:1}100%{opacity:0;transform:translateY(40px)}}
 #stage{position:absolute;width:calc(var(--size,280px)*.94);left:50%;top:calc(53% + var(--size,280px)*.356);transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 7px 7px #21102e66);pointer-events:none}
 #shadow{position:absolute;left:50%;top:calc(53% + var(--size,280px)*.293);width:calc(var(--size,280px)*.54);height:calc(var(--size,280px)*.075);border-radius:50%;background:radial-gradient(ellipse,#382044a8,transparent 72%);transform:translateX(-50%)}
@@ -126,9 +96,6 @@ h1 span{color:#e5c6ff}
 #surge[data-count="100"]{--flare:#fff6b2;--glow:#fd7af6;background:radial-gradient(ellipse at 50% 53%,transparent 36%,#ac49ff50 67%,#ffbf6987)}
 #surge[data-count="100"] .surge-caption strong{text-shadow:0 3px #58254e,0 0 22px #e48bff}
 #surge[data-count="finish"]{--flare:#fff3c4;--glow:#ffcb74;background:radial-gradient(ellipse at 50% 53%,transparent 35%,#ffb14729 72%,#ffd18c7d)}
-#surge[data-count="one-shot"]{--flare:#fff4bc;--glow:#e795ff;background:radial-gradient(ellipse at 50% 47%,#210e3490,transparent 62%,#a754d569)}
-#surge[data-count="one-shot"] .surge-caption{top:41%}
-#surge[data-count="one-shot"] .surge-caption strong{font-size:clamp(38px,13vw,74px);letter-spacing:.06em;-webkit-text-stroke:7px #391747;text-shadow:0 4px #58254e,0 0 24px #e795ff}
 #surge::before,#surge::after{content:"";position:absolute;pointer-events:none}
 #surge::before{inset:-12%;background:repeating-conic-gradient(from 7deg at 50% 53%,transparent 0deg 8deg,var(--flare) 8.2deg 8.6deg,transparent 9deg 13deg,var(--glow) 13.2deg 13.5deg,transparent 13.8deg 21deg);-webkit-mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);animation:surgeRays .86s ease-out both}
 #surge::after{left:50%;top:53%;width:150%;aspect-ratio:1;border:3px solid var(--flare);border-radius:50%;box-shadow:0 0 16px var(--glow),inset 0 0 10px var(--flare);animation:surgeRing .69s cubic-bezier(.15,.7,.28,1) both}
@@ -162,7 +129,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
 @media(max-height:640px){header{padding-top:calc(7px + env(safe-area-inset-top))}.hud{margin-top:7px;padding:7px 12px}.play-notes{line-height:1.55}footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))}#line{font-size:14px;padding:6px 13px}.speech{top:max(3px,calc(53% - var(--size,260px)*.35 - 47px))}}
 @media(max-width:350px){.actions{gap:5px}.icon{width:35px;height:35px}.tally{font-size:10px}.hud{gap:8px;grid-template-columns:minmax(0,1fr) 54px}}
 @media(max-height:430px){header{padding-top:3px}.row{height:30px}.logo{width:24px;height:24px}h1{font-size:21px}.icon{height:30px;width:34px}.hud{margin-top:3px;padding-block:5px}.speech{inset:6% auto auto 3%;max-width:36%}.play-notes{font-size:10px;line-height:1.3}footer{padding-block:2px calc(3px + env(safe-area-inset-bottom))}.ticket{padding:12px}.results{margin:8px 0;padding:4px}.sign{margin-top:7px}}
-@media(prefers-reduced-motion:reduce){.orbit-front .orbit-static-back{opacity:0}.orbit-back .orbit-static-back{opacity:.78}.blink,.tail-idle,.lip-smirk,.lip-rest,#devil .orbit-star,#devil .teardrop,.ticket{animation:none!important}.face,.arm,.rest-faces,.hit-face,.ko-face,.icon,#again,.meter b{transition:none}.ripple{animation-duration:.18s}}
+@media(prefers-reduced-motion:reduce){.blink,.tail-idle,.lip-smirk,.lip-rest,#devil .stars,#devil .teardrop,.ticket{animation:none!important}.face,.arm,.rest-faces,.hit-face,.ko-face,.icon,#again,.meter b{transition:none}.ripple{animation-duration:.18s}}
 @media(prefers-reduced-motion:reduce){#surge,.surge-caption{animation:none}#surge::before,#surge::after{display:none}}
 #inkFrame{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none;visibility:hidden}
 .ink-hit{animation:inkNegative 250ms linear}
@@ -230,7 +197,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
             <path id="headShape" d="M496 344C574 317 699 320 771 354C848 383 899 442 914 525C925 578 925 641 912 684C896 744 862 771 790 777C712 783 598 770 495 759C415 751 366 735 341 696C317 660 318 619 325 566C334 490 360 423 404 383C432 358 466 350 496 344Z"/>
             <g id="modelHead">
               <use href="#headShape" fill="url(#violet)"/>
-              <use href="#headShape" fill="#83c4de" opacity="0" style="opacity:var(--pain-pallor,0)"/>
               <g fill="url(#hornPaint)">
                 <path d="M386 420C356 377 363 319 393 281C406 265 419 255 431 259C442 261 444 272 448 284C458 309 476 328 497 343C503 350 410 421 390 421Z"/>
                 <path d="M792 366C823 347 842 326 855 304C862 293 875 292 885 301C918 333 930 387 908 433C900 449 888 462 883 464C848 463 802 417 791 384C788 375 788 370 792 366Z"/>
@@ -262,12 +228,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
             <path id="spiral" d="M0 0C6-9 15-2 11 7C6 18-12 15-16 2C-21-14-5-29 12-24C35-18 38 10 23 26" fill="none" stroke="#613d79" stroke-width="9" stroke-linecap="round"/>
             <path id="dizzyStar" d="m0-6 2.1 3.9 4.4.8-3.1 3.1.5 4.3L0 4.2l-4 1.9.6-4.4-3.1-3.1 4.4-.8Z"/>
           </defs>
-          <g class="dizzy orbit-back" fill="#eabb79" stroke="#795577" stroke-width="1">
-            <path d="M79 37a80 18 -3 0 1 160-8" fill="none" stroke="#d7ad86" stroke-width="1.1" opacity=".55"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.14s" transform="translate(235 35) rotate(18) scale(1.17)"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.923s" transform="translate(97 46) rotate(-14) scale(1.25)"/>
-            <use class="orbit-star orbit-static-back" href="#dizzyStar" style="--orbit-delay:-1.706s" transform="translate(146 17) scale(.68)"/>
-          </g>
           <g transform="translate(-1 -52) scale(.258)">
             <g id="tailRecoil"><g class="tail-idle">
               <path d="M901 1013C976 1030 1039 954 1016 864" fill="none" stroke="url(#hornPaint)" stroke-width="25" stroke-linecap="round"/>
@@ -297,8 +257,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
                   <ellipse cx="492" cy="567" rx="19" ry="29" fill="#4b3353"/>
                   <path d="M655 515C681 503 734 509 756 532C774 550 770 596 756 614C742 630 689 629 663 617C643 607 641 535 655 515Z" fill="#fffaf0"/>
                   <ellipse cx="697" cy="571" rx="23" ry="36" fill="#4b3353"/>
-                  <path d="M532 678Q568 635 607 652Q621 658 634 678Q638 691 622 695Q585 678 546 693Q529 697 532 678Z" fill="#765074"/>
-                  <path d="M543 678Q574 647 605 659Q616 664 623 679Q582 667 543 682Z" fill="#fff4e5"/>
+                  <path d="M541 666Q572 632 607 653L628 666Q631 679 615 681L553 683Q538 682 541 666Z" fill="#765074"/>
+                  <path d="M549 667Q581 644 606 658L618 667Q584 662 549 672Z" fill="#fff4e5"/>
+                  <use href="#tear" transform="translate(422 575) rotate(17) scale(.62)"/>
                 </g>
                 <g class="face f2">
                   <path d="M412 521Q471 514 541 552Q554 615 514 623Q454 634 425 607Q406 584 412 521ZM621 557Q684 535 781 514Q794 571 768 611Q734 638 654 623Q623 616 621 589Z" fill="#fff7e8"/>
@@ -329,32 +290,24 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
                 <g class="teardrop second"><use href="#tear" transform="translate(760 640) rotate(-13) scale(.76)"/></g>
               </g>
               <g id="flinchFace">
-                <g class="hit-face hit-light">
-                  <path d="M434 475q41-4 92 25m124-12q50-33 101-28" class="brow-line"/>
-                  <path d="M429 552q45 34 96 12m121 8q49 23 111-10" class="eye-line"/>
-                  <path d="M534 678Q570 635 607 651Q628 660 638 679Q638 692 622 693Q582 678 545 693Q531 695 534 678Z" fill="#68415f"/>
-                  <path d="M546 677q29-29 58-19q10 3 20 19q-43-12-78 4Z" fill="#fff4e5"/>
+                <g class="hit-face hit-tap">
+                  <path d="m437 501 91 27m119-55 105-13" class="brow-line"/>
+                  <path d="M432 543l75 24-70 21 M749 553l-78 26 74 18" class="eye-line"/>
+                  <path d="M553 655q34-13 64 10" class="lip-line"/>
+                  <path d="m378 581 23 5m-21 12 21-2" class="cheek-line"/>
                 </g>
-                <g class="hit-face hit-braced">
-                  <path d="m433 483 91 36m138-7 94-42" class="brow-line"/>
-                  <path d="m433 538 87 36-79 24m318-63-86 40 82 24" class="eye-line"/>
-                  <path d="M527 672Q538 645 575 650Q616 645 644 660Q660 684 638 698Q618 711 581 697Q547 713 527 689Q522 680 527 672Z" fill="#704466"/>
-                  <path d="M539 670Q549 654 577 659Q615 654 636 666L627 684Q592 673 548 686Z" fill="#fff5e8"/>
-                  <path d="m412 622 18 4m-13 11 21-1m316-6 20-8" class="cheek-line"/>
-                  <use href="#tear" transform="translate(819 471) rotate(-19) scale(.92)"/>
+                <g class="hit-face hit-slap">
+                  <path d="m425 512 98 17m130-85 102-9" class="brow-line"/>
+                  <path d="M427 553l74 13-60 24 M758 539l-75 26 65 21" class="eye-line"/>
+                  <path d="M576 656Q609 628 662 647Q683 661 661 678Q625 690 580 675Z" fill="#704466"/>
+                  <path d="M618 673q21-15 42-7-15 13-42 7Z" fill="#ef9ab8"/>
+                  <path d="m369 566 33 11m-39 9 34 3m-21 16 25-5" class="cheek-line"/>
                 </g>
-                <g class="hit-face hit-wobbly">
-                  <path d="M434 487q50-7 92-47m128 13q47 38 103 40" class="brow-line"/>
-                  <g fill="#b8edfa">
-                    <path d="M429 548Q477 586 530 547Q530 611 478 610Q436 606 429 548Z"/>
-                    <path d="M648 555Q700 590 760 548Q754 613 706 617Q659 620 648 555Z"/>
-                  </g>
-                  <path d="M429 548q47 36 101-1m118 8q56 33 112-7" class="eye-line"/>
-                  <path d="M449 580q11 13 23 13m208-6q11 15 24 14" fill="none" stroke="#f2fcff" stroke-width="9" stroke-linecap="round"/>
-                  <g class="pain-tremble">
-                    <path d="M539 679q12-20 23-9t23 0q12-11 25 0t21-1" class="lip-line"/>
-                    <path d="M568 689q22 13 40-1" fill="none" stroke="#dd9aba" stroke-width="9" stroke-linecap="round"/>
-                  </g>
+                <g class="hit-face hit-heavy">
+                  <path d="m425 451 91-35m138 6 108 28" class="brow-line"/>
+                  <path d="M426 532l83 31-71 29 M756 541l-85 34 73 23" class="eye-line"/>
+                  <path d="M533 658C541 624 602 612 633 641C655 668 640 725 607 736C562 753 521 709 533 658Z" fill="#60334f"/>
+                  <path d="M550 706q35-38 79-13-9 40-43 40-22 0-36-27Z" fill="#ea8fae"/>
                 </g>
               </g>
               <g class="ko-face">
@@ -365,12 +318,10 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
               </g>
             </g>
           </g>
-          <g class="dizzy orbit-front" fill="#ffe396" stroke="#855471" stroke-width="1.1">
-            <path d="M79 37a80 18 -3 0 0 160-8" fill="none" stroke="#ffe5b5" stroke-width="1.4" opacity=".65"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.14s" transform="translate(235 35) rotate(18) scale(1.17)"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.923s" transform="translate(97 46) rotate(-14) scale(1.25)"/>
-            <use class="orbit-star orbit-static-back" href="#dizzyStar" style="--orbit-delay:-1.706s" transform="translate(146 17) scale(.68)"/>
-          </g>
+          <g class="dizzy"><g class="stars">
+            <path d="M86 26q15-12 44-14m65-1q29 3 41 13" fill="none" stroke="#efd3a5" stroke-width="1.4" stroke-linecap="round"/>
+            <g fill="#ffdc83" stroke="#8c5973" stroke-width=".9"><use href="#dizzyStar" transform="translate(88 27) rotate(-14)"/><use href="#dizzyStar" transform="translate(162 19) scale(.77)"/><use href="#dizzyStar" transform="translate(236 23) rotate(18) scale(.88)"/></g>
+          </g></g>
           <ellipse id="target" cx="160" cy="133" rx="126" ry="132" fill="none"/>
         </svg>
       </div>
@@ -411,9 +362,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const CHARGE_START_MS = 120;
   const baseDamage = {tap:12, slap:14};
   const charges = [
-    {ms:300, damage:20, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
-    {ms:800, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
-    {ms:1500, name:'终结一拳', ready:'三档', pulse:[54,24,38]},
+    {ms:300, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
+    {ms:800, damage:48, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
+    {ms:1500, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]},
     {ms:2200, damage:160, name:'雷霆破界', ready:'四档', pulse:[175,35,110,28,190]}
   ];
   function chargeLevel(ms) {
@@ -422,10 +373,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     return level;
   }
   function heavyDamage(level, held) {
-    const fourth=level===4, anchor=charges[fourth ? 3 : 0];
-    // 前三档每 1.5 秒翻倍，四档起每秒翻倍。
-    const exponent=Math.max(0,held-anchor.ms)/(fourth ? 1000 : 1500);
-    return Math.floor(Math.min(Number.MAX_SAFE_INTEGER,anchor.damage*2**exponent));
+    const charge=charges[level-1];
+    const extra=Math.max(0,held-charge.ms)/1000;
+    return charge.damage + (level===4 ? Math.floor(35*extra**2) : 0);
   }
   const milestones = [
     {count:30, bonus:240, title:'大暴击', note:659.25, pulse:[62,20,40,18,48]},
@@ -443,7 +393,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   ];
   let hp, total, combo, best, phase, quote, saidAt, lastHit, mode, showAt, hits, heavies;
   let width, height, size, gesture = null, frameId = 0, previous = 0;
-  let freezeUntil = 0, slowUntil = 0, surgeUntil = 0, oneShotAt = 0, flashAt = -1e5, shake = 0;
+  let freezeUntil = 0, slowUntil = 0, surgeUntil = 0, flashAt = -1e5, shake = 0;
   let spring, canvasDirty = false, sparks = [], rings = [], words = [], trails = [];
 
   const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
@@ -701,14 +651,14 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (mode === 'play' && combo && remaining < 0) { combo = 0; comboHud(); }
     $('fuse').style.transform = 'scaleX(' + (combo ? clamp(remaining / COMBO_MS,0,1) : 0) + ')';
   }
-  function showSurge(milestone, level, now, oneShot=false) {
+  function showSurge(milestone, level, now) {
     if (!surge.hidden) { surge.hidden = true; void surge.offsetWidth; }
-    surge.dataset.count = oneShot ? 'one-shot' : milestone ? milestone.count : 'finish';
+    surge.dataset.count = milestone ? milestone.count : 'finish';
     const caption = milestone
       ? milestone.count + ' 连击 · ' + (milestone.factor ? '本击伤害 ×' + milestone.factor : '额外 +' + milestone.bonus)
-      : oneShot ? '' : charges[level-1].ready+'蓄力';
+      : charges[level-1].ready+'蓄力';
     $('critCount').textContent = level>=3 && milestone ? charges[level-1].name+' · '+caption : caption;
-    $('critTitle').textContent = oneShot ? '一击必杀' : milestone ? milestone.title : charges[level-1].name;
+    $('critTitle').textContent = milestone ? milestone.title : charges[level-1].name;
     surge.hidden = false; surgeUntil = now + 860;
   }
   function hud(now, fresh) {
@@ -939,7 +889,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const tempo=combo>1 ? clamp(Math.floor((COMBO_MS-gap)/250),0,3) : 0;
     const base=heavy ? heavyDamage(level,held) : baseDamage[kind];
     const damage=(Math.round(base*multiplier(combo))+tempo)*(milestone?.factor ?? 1)+(milestone?.bonus ?? 0);
-    const oneShot=heavy && hp===maxHp && damage>=hp;
     hp=Math.max(0,hp-damage); total+=damage;
     const dx=clientX-b.x, dy=clientY-b.y;
     const dir=direction || (Math.abs(dx)<12?(hits%2?1:-1):dx<0?1:-1);
@@ -959,11 +908,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       void game.offsetWidth;
       game.classList.add(level===4?'ink-hit':'finishing');
     }
-    if (oneShot) {
-      surge.hidden=true;
-      // 等普通闪光、三档闪白或四档冲击帧播完。
-      oneShotAt=now+(level===4 ? 250 : finisher ? 325 : 175);
-    } else if (special) showSurge(milestone,level,now);
+    if (special) showSurge(milestone,level,now);
     vibrateHit(kind,milestone,level,now);
     burst(x,y,dir,kind,damage,milestone,level); hud(now,false); smack(kind,milestone,level);
     $('flinchFace').setAttribute('transform', !heavy && dir < 0 ? 'translate(1190 0) scale(-1 1)' : 'translate(0 0)');
@@ -1078,10 +1023,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (!surge.hidden && now>=surgeUntil) surge.hidden=true;
     if (flinchUntil && now>=flinchUntil) { delete devil.dataset.hit; flinchUntil=0; }
     if (mode==='ko' && now>=showAt) { finish(); return; }
-    if (oneShotAt && now>=oneShotAt) {
-      oneShotAt=0;
-      showSurge(null,0,now,true);
-    }
     const speed=now<freezeUntil?0:1-.76*clamp((slowUntil-now)/355,0,1);
     const dt=realDt*speed, s=spring;
     s.age+=dt; s.vx+=(-180*s.x-12*s.vx)*dt; s.vy+=(-190*s.y-11*s.vy)*dt;
@@ -1113,7 +1054,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   function reset() {
     clearGesture(); hp=maxHp; total=combo=best=hits=heavies=0; phase=-1; mode='play';
     delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
-    lastHit=flashAt=-1e5; freezeUntil=slowUntil=surgeUntil=oneShotAt=strongPulseUntil=shake=0;
+    lastHit=flashAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
     game.classList.remove('finishing','ink-hit'); screenFlash.style.opacity='0';
     surge.hidden=true; sparks=[]; words=[]; rings=[]; trails=[];
     spring={x:0,y:0,vx:0,vy:0,age:1,power:0,dir:1};
