@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#38264d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>暴打小恶魔</title>
+<style>
+:root{color-scheme:dark;--ink:#362048;--text:#fff6ff;--muted:#dfccea;--peach:#ffd4b6;--lilac:#e1bcff;--round:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 35% 16%,#422951,transparent 58%),radial-gradient(ellipse at 81% 77%,#38284b,transparent 58%),#171120;color:var(--text);font:700 16px/1.35 var(--round)}
+button{appearance:none;font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,#arena:focus-visible{outline:3px solid var(--peach);outline-offset:-3px}
+#game{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse at 92% 18%,#a16cc12e,transparent 41%),radial-gradient(ellipse at 8% 62%,#b277a928,transparent 52%),linear-gradient(156deg,#3f2a57 0%,#2c1e42 35%,#4c3161 73%,#302240 100%)}
+#camera{position:relative;height:100%;display:flex;flex-direction:column;will-change:transform}
+header,footer{position:relative;z-index:2;flex:none;padding-inline:max(5%,env(safe-area-inset-left)) max(5%,env(safe-area-inset-right))}
+header{padding-top:calc(15px + env(safe-area-inset-top))}
+.row,.brand,.actions,.health,.vital,.dock-top,.result-head{display:flex;align-items:center}
+.row,.health,.dock-top{justify-content:space-between}
+.brand{gap:9px;min-width:0}
+.logo{width:36px;height:36px;filter:drop-shadow(0 3px 3px #1c112f88);transform:rotate(-8deg)}
+h1{margin:0;color:#fff1ff;font-weight:1000;font-size:clamp(24px,6.9vw,34px);line-height:1.25;letter-spacing:-.055em;-webkit-text-stroke:1.7px #4c3063;paint-order:stroke fill;text-shadow:0 2px #825795,0 4px 8px #16091e85}
+h1 span{color:#e5c6ff}
+.actions{gap:8px}
+.icon,#again{border:1px solid #e9d4ff45;transition:transform .28s cubic-bezier(.2,1.7,.4,1),box-shadow .2s}
+.icon{display:grid;place-items:center;width:39px;height:39px;padding:8px;border-radius:14px;background:linear-gradient(155deg,#79578caa,#523963bb);box-shadow:inset 0 1px 1px #ffffff30,0 3px 0 #281b37,0 6px 12px #1e102b47}
+.icon:active,#again:active{transform:translateY(2px) scale(.93);box-shadow:inset 0 2px 4px #38204b48,0 1px 0 #2d1d3b}
+.icon svg,#again svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed="true"] .mute,#sound[aria-pressed="false"] .waves{display:none}
+.glass{border:1px solid #e9d6ff38;background:linear-gradient(145deg,#b58ec02e,#684e792e),#39274f70;box-shadow:inset 0 1px 0 #ffffff1c,0 8px 26px #1a102c33;-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) 65px;gap:14px;align-items:center;margin-top:13px;padding:11px 14px;border-radius:22px}
+.health{gap:5px;margin-bottom:7px;font-size:12px}
+.vital{gap:5px;white-space:nowrap}.vital svg{width:16px;height:16px}
+#mood{color:var(--mood,#deb5ff);font-size:12px}
+.mono{font-family:var(--round);font-variant-numeric:tabular-nums}
+.hp-label{color:#cfbcd9;font-size:11px;white-space:nowrap}.hp-label b{font-size:14px;color:var(--text)}
+.meter,.fuse{position:relative;overflow:hidden;border-radius:20px;background:#20132f}
+.meter{height:11px;box-shadow:inset 0 2px 3px #120d20,0 1px 0 #dbbdef39}
+.meter i,.meter b{position:absolute;inset:1px;border-radius:inherit;transform-origin:left}
+.meter i{background:#fffaff;transition:transform .55s .22s ease-out}
+.meter b{background:linear-gradient(90deg,#aa80f1,#e2a7f4 55%,#ffb6cf);box-shadow:inset 0 2px 1px #ffe9ff8c;transition:transform .09s ease-out}
+.right{position:relative;padding-left:12px;border-left:1px solid #e9d6ff29;text-align:center}
+.right small{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em}
+#comboOut{display:block;color:var(--peach);font:1000 25px/1.05 var(--round);letter-spacing:-.06em;transform-origin:50% 70%;font-variant-numeric:tabular-nums}
+.fuse{height:3px;margin:4px auto 0;width:38px}#fuse{height:100%;background:var(--peach);transform:scaleX(0);transform-origin:left}
+#arena{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;cursor:crosshair;background:radial-gradient(ellipse at 50% 56%,#bb84ed31,transparent 66%)}
+.scenery,#fx,#flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.halo{position:absolute;width:calc(var(--size,280px)*1.03);aspect-ratio:1;left:50%;top:53%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #e5c4ff27;background:radial-gradient(circle at 42% 35%,#dab1ff18,transparent 60%),linear-gradient(158deg,#e0b9ff0d,#9c6acd06 70%,#e7baff14);box-shadow:0 0 45px #d38aff10,inset 0 0 32px #e7b3ff0c}
+.halo::after{content:"";position:absolute;inset:6%;border:1px dashed #e1c6ff19;border-radius:50%;transform:rotate(-8deg)}
+.speech{position:absolute;z-index:2;inset:auto 3%;top:max(6px,calc(53% - var(--size,280px)*.35 - 60px));display:flex;justify-content:center;pointer-events:none}
+#line{position:relative;max-width:98%;padding:9px 18px;border-radius:19px 19px 19px 9px;background:linear-gradient(155deg,#fff5ff,#ead8fa);color:#503261;border:1px solid #fff6ff;box-shadow:inset 0 2px 1px #fff,0 4px 0 #8b649a,0 7px 18px #21132f45;font-size:clamp(14px,4vw,19px);text-align:center;transform:rotate(-2deg)}
+#line::after{content:"";position:absolute;bottom:-7px;left:59%;width:12px;height:12px;background:#edddfa;transform:skew(-16deg) rotate(45deg);border-radius:0 0 3px;box-shadow:2px 2px 0 #8b649a}
+#rig{position:absolute;width:var(--size,82%);left:50%;top:53%;transform:translate(-50%,-50%);pointer-events:none}
+#devil{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 57%;will-change:transform}
+.face,.rest-faces,.hit-face,.ko-face,.heat,.anger-sign,.tears,.dizzy{transition:opacity .15s ease-out}
+.face{opacity:0;transform-box:fill-box;transform-origin:50% 60%;transform:translateY(6px) scale(.965);transition:opacity .15s,transform .26s cubic-bezier(.18,1.55,.36,1)}
+#devil[data-phase="0"] .f0,#devil[data-phase="1"] .f1,#devil[data-phase="2"] .f2,#devil[data-phase="3"] .f3,#devil[data-phase="4"] .f4{opacity:1;transform:none}
+.hit-face,.ko-face,.heat,.anger-sign,.tears,.dizzy{opacity:0}
+#devil[data-phase="2"] .heat{opacity:.39}
+#devil[data-phase="2"] .anger-sign,#devil[data-phase="3"] .tears,#devil[data-phase="4"] .dizzy{opacity:1}
+#devil[data-hit] .rest-faces,#devil[data-ko] .rest-faces{opacity:0;transition-duration:.035s}
+#devil[data-hit="tap"] .hit-tap,#devil[data-hit="slap"] .hit-slap,#devil[data-hit="heavy"] .hit-heavy,#devil[data-ko]:not([data-hit]) .ko-face{opacity:1;transition-duration:.035s}
+.brow-line,.eye-line,.lip-line,.cheek-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.brow-line{stroke:#7137a3;stroke-width:38}.eye-line{stroke:#513451;stroke-width:20}.lip-line{stroke:#865482;stroke-width:17}.cheek-line{stroke:#e9a2dc;stroke-width:9}
+#headRecoil,#tailRecoil,#feetRecoil,.arm,.tail-idle,.blink{transform-box:fill-box}
+#headRecoil{transform-origin:50% 90%}#tailRecoil,.tail-idle{transform-origin:8% 90%}#feetRecoil{transform-origin:50% 48%}
+.arm{transition:transform .32s cubic-bezier(.25,1.45,.4,1)}.arm-l{transform-origin:89% 12%}.arm-r{transform-origin:45% 10%}
+#devil[data-phase="3"] .arm-l{transform:rotate(12deg) translateY(-8px)}#devil[data-phase="3"] .arm-r{transform:rotate(15deg) translateY(-12px)}
+.blink{transform-origin:center;animation:blink 5.3s infinite}.tail-idle{animation:tailWag 3.3s ease-in-out infinite}
+.lip-smirk{opacity:0;animation:smirk 5.3s ease-in-out infinite}.lip-rest{animation:restMouth 5.3s ease-in-out infinite}
+.stars{transform-origin:160px 19px}#devil[data-phase="4"] .stars{animation:orbit .82s ease-in-out infinite alternate}
+#devil[data-phase="3"] .teardrop{animation:teardrop 1.12s ease-in infinite}#devil[data-phase="3"] .second{animation-delay:-.54s}
+@keyframes blink{0%,77%,81%,100%{transform:scaleY(1)}79%{transform:scaleY(.09)}}
+@keyframes tailWag{0%,100%{transform:rotate(0)}45%{transform:rotate(-3deg)}75%{transform:rotate(2deg)}}
+@keyframes smirk{0%,47%,93%,100%{opacity:0}56%,83%{opacity:1}}
+@keyframes restMouth{0%,47%,93%,100%{opacity:1}56%,83%{opacity:0}}
+@keyframes orbit{from{transform:translateX(-6px) rotate(-5deg)}to{transform:translateX(6px) rotate(5deg)}}
+@keyframes teardrop{0%{opacity:0;transform:translateY(-5px)}20%,55%{opacity:1}100%{opacity:0;transform:translateY(40px)}}
+#stage{position:absolute;width:calc(var(--size,280px)*.94);left:50%;top:calc(53% + var(--size,280px)*.356);transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 7px 7px #21102e66);pointer-events:none}
+#shadow{position:absolute;left:50%;top:calc(53% + var(--size,280px)*.293);width:calc(var(--size,280px)*.54);height:calc(var(--size,280px)*.075);border-radius:50%;background:radial-gradient(ellipse,#382044a8,transparent 72%);transform:translateX(-50%)}
+#fx{z-index:3}
+#charge{position:absolute;z-index:4;left:50%;bottom:3%;transform:translateX(-50%);color:#fff0ce;background:#382044eb;border:1px solid #f3cdffa8;box-shadow:0 0 15px #dca7ff38;border-radius:20px;padding:5px 14px;font-size:13px;white-space:nowrap}
+#flash{z-index:6;background:radial-gradient(ellipse,#fff8ff,#ffe6f8 65%,#e3c9ff);opacity:0}
+.ripple{position:absolute;z-index:5;width:30px;height:30px;margin:-15px;border:2px solid #ffe4ff;border-radius:50%;box-shadow:0 0 9px #e9bdff95,inset 0 0 7px #d8adff80;pointer-events:none;animation:ripple .43s ease-out forwards}
+@keyframes ripple{from{opacity:.95;transform:scale(.33)}to{opacity:0;transform:scale(2.8)}}
+footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:9px;padding-bottom:calc(15px + env(safe-area-inset-bottom));cursor:default}
+.play-notes{list-style:none;padding:0;margin:0;color:#dccce4;font-size:clamp(11px,3vw,12px);font-weight:500;line-height:1.72}
+.play-notes li{position:relative;padding-left:.83em}
+.play-notes span{position:absolute;left:0;color:#cdb4d8;transform-origin:center}
+.tally{flex:none;color:#ceb9da;white-space:nowrap;font-size:11px;font-weight:550;line-height:1.5}
+#total{margin-left:2px;color:var(--peach);font-size:14px;font-variant-numeric:tabular-nums}
+#end{position:absolute;z-index:7;inset:0;display:flex;justify-content:center;align-items:flex-end;padding:16px 5% calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#20122924,#1c102baf);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ticket{width:min(100%,370px);max-height:100%;overflow:auto;padding:21px;border-radius:27px;background:radial-gradient(ellipse at 0 0,#88629b9e,transparent 65%),linear-gradient(145deg,#604574f7,#402f56f7);box-shadow:inset 0 1px 0 #ffeaff47,0 14px 40px #170e25a1;animation:arrive .38s cubic-bezier(.2,1.16,.39,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.result-head{gap:15px}.ko{display:grid;place-items:center;width:58px;height:58px;border-radius:21px;transform:rotate(-8deg);background:linear-gradient(150deg,#fff1cc,#ffc4cb 60%,#d5a2ed);color:#563656;border:2px solid #ffebfa;box-shadow:0 4px #9a6d9e,inset 0 -3px 6px #af7eac55;font:1000 italic 20px var(--round)}
+.result-head small,.results dt{color:var(--muted);font-size:12px}.ticket h2{margin:1px 0;font-size:clamp(26px,7.5vw,36px);line-height:1.15}
+.results{display:flex;margin:16px 0;padding:12px 6px;border-radius:16px;background:#24163354;text-align:center}
+.results div{flex:1}.results div+div{border-left:1px solid #dbbfed39}.results dd{margin:1px 0 0;font-size:25px;color:#ffe0eb;font-weight:950}
+#again{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:17px;background:linear-gradient(160deg,#f6deff,#d5aff2);color:#442951;box-shadow:inset 0 2px 1px #fff8,0 4px 0 #8a609f,0 7px 15px #23142f61;font-size:18px;font-weight:950}
+#again svg{width:18px;height:18px}.sign{margin:14px 0 0;text-align:right;font-size:11px;color:#e1c9e9}
+@media(min-width:600px){#game{width:490px}}
+@media(min-width:600px) and (min-height:560px){#game{height:min(94vh,880px);height:min(94dvh,880px);border-radius:32px;border:1px solid #dec4ff52;box-shadow:inset 0 0 0 1px #b68ce71f,0 25px 80px #100b1b99}}
+@media(max-height:640px){header{padding-top:calc(7px + env(safe-area-inset-top))}.hud{margin-top:7px;padding:7px 12px}.play-notes{line-height:1.55}footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))}#line{font-size:14px;padding:6px 13px}.speech{top:max(3px,calc(53% - var(--size,260px)*.35 - 47px))}}
+@media(max-width:350px){.actions{gap:5px}.icon{width:35px;height:35px}.tally{font-size:10px}.hud{gap:8px;grid-template-columns:minmax(0,1fr) 54px}}
+@media(max-height:430px){header{padding-top:3px}.row{height:30px}.logo{width:24px;height:24px}h1{font-size:21px}.icon{height:30px;width:34px}.hud{margin-top:3px;padding-block:5px}.speech{inset:6% auto auto 3%;max-width:36%}.play-notes{font-size:10px;line-height:1.3}footer{padding-block:2px calc(3px + env(safe-area-inset-bottom))}.ticket{padding:12px}.results{margin:8px 0;padding:4px}.sign{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){.blink,.tail-idle,.lip-smirk,.lip-rest,#devil .stars,#devil .teardrop,.ticket{animation:none!important}.face,.arm,.rest-faces,.hit-face,.ko-face,.icon,#again,.meter b{transition:none}.ripple{animation-duration:.18s}}
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="camera">
+    <header>
+      <div class="row"><div class="brand">
+        <svg class="logo" viewBox="293 221 662 578" aria-hidden="true"><use href="#modelHead"/><use href="#idleFace"/></svg>
+        <h1>暴打<span>小恶魔</span></h1>
+      </div><div class="actions">
+        <button class="icon" id="sound" aria-label="音效" aria-pressed="true" title="音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 5 6m0-6-5 6"/></svg>
+        </button>
+        <button class="icon" id="full" aria-label="全屏" aria-pressed="false" title="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg>
+        </button>
+      </div></div>
+      <div class="hud glass">
+        <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><b id="hp">420</b> / 420</span></div>
+        <div class="meter" id="meter" role="progressbar" aria-label="小恶魔血量" aria-valuemin="0" aria-valuemax="420" aria-valuenow="420"><i></i><b></b></div></div>
+        <div class="right"><small>连击</small><strong id="comboOut">×0</strong><div class="fuse"><div id="fuse"></div></div></div>
+      </div>
+    </header>
+    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇，长按蓄满后松手暴击。键盘可用空格出拳或蓄力。">
+      <svg class="scenery" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
+        <defs><path id="glint" d="M0-8Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-8Z"/></defs>
+        <g fill="none" stroke="#ddb4ff" stroke-width="1" opacity=".23"><path d="m22 145 17-24 21 4 13-19m242 275 15 16 27-7"/><circle cx="39" cy="121" r="2"/><circle cx="330" cy="397" r="2.5"/></g>
+        <g fill="#f2d4ff"><use href="#glint" transform="translate(62 62) scale(.75)"/><use href="#glint" transform="translate(355 178)"/><use href="#glint" transform="translate(39 341) scale(.8)"/><use href="#glint" transform="translate(93 434) scale(.52)"/><use href="#glint" transform="translate(297 425) scale(.52)"/></g>
+        <g fill="#c6a4db" opacity=".66"><circle cx="43" cy="49" r="2"/><circle cx="133" cy="29" r="1.3"/><circle cx="290" cy="37" r="1.4"/><circle cx="326" cy="116" r="2.2"/><circle cx="381" cy="264" r="1.6"/><circle cx="32" cy="235" r="1.4"/><circle cx="54" cy="398" r="2"/><circle cx="252" cy="454" r="1.4"/><circle cx="350" cy="445" r="2"/></g>
+        <path d="M330 50a13 13 0 1 0 10 18 14 14 0 0 1-10-18Z" fill="#f4d5ed" opacity=".85"/>
+      </svg>
+      <div class="halo"></div>
+      <div class="speech"><b id="line">就这？</b></div>
+      <svg id="stage" viewBox="0 0 320 64" aria-hidden="true">
+        <defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#c5a1da"/><stop offset=".46" stop-color="#79598d"/><stop offset="1" stop-color="#503861"/></linearGradient><radialGradient id="deck" cx=".43" cy=".35" r=".72"><stop stop-color="#ba91d0"/><stop offset=".8" stop-color="#8a669e"/><stop offset="1" stop-color="#c39fd2"/></radialGradient></defs>
+        <path d="M8 25q0-19 152-21t152 21v9c0 30-304 31-304 0z" fill="url(#rim)" stroke="#6f517c" stroke-width="1.5"/>
+        <ellipse cx="160" cy="26" rx="152" ry="22" fill="url(#deck)" stroke="#ead0f3" stroke-width="1.7"/>
+        <ellipse cx="160" cy="26" rx="134" ry="17" fill="none" stroke="#e7c3f3" opacity=".62"/>
+        <path d="M47 44q20 6 49 8m133-1q23-3 36-7" fill="none" stroke="#e8bdf5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div id="shadow"></div>
+      <div id="rig">
+        <svg id="devil" data-phase="0" viewBox="0 0 320 280" aria-hidden="true">
+          <defs>
+            <linearGradient id="violet" x1="0" y1="0" x2=".85" y2="1">
+              <stop stop-color="#bd7df9"/><stop offset=".62" stop-color="#b77af6"/><stop offset="1" stop-color="#b274f1"/>
+            </linearGradient>
+            <linearGradient id="bodyPaint" x1="0" y1="0" x2=".7" y2="1">
+              <stop stop-color="#a967e4"/><stop offset=".48" stop-color="#b97af6"/><stop offset="1" stop-color="#a66ae6"/>
+            </linearGradient>
+            <linearGradient id="bellyPaint" x2=".7" y2="1">
+              <stop stop-color="#dfbcff"/><stop offset="1" stop-color="#dab5fa"/>
+            </linearGradient>
+            <linearGradient id="hornPaint" x2=".9" y2="1">
+              <stop stop-color="#7134a6"/><stop offset=".56" stop-color="#783aac"/><stop offset="1" stop-color="#69329e"/>
+            </linearGradient>
+            <path id="headShape" d="M496 344C574 317 699 320 771 354C848 383 899 442 914 525C925 578 925 641 912 684C896 744 862 771 790 777C712 783 598 770 495 759C415 751 366 735 341 696C317 660 318 619 325 566C334 490 360 423 404 383C432 358 466 350 496 344Z"/>
+            <g id="modelHead">
+              <use href="#headShape" fill="url(#violet)"/>
+              <g fill="url(#hornPaint)">
+                <path d="M386 420C356 377 363 319 393 281C406 265 419 255 431 259C442 261 444 272 448 284C458 309 476 328 497 343C503 350 410 421 390 421Z"/>
+                <path d="M792 366C823 347 842 326 855 304C862 293 875 292 885 301C918 333 930 387 908 433C900 449 888 462 883 464C848 463 802 417 791 384C788 375 788 370 792 366Z"/>
+              </g>
+            </g>
+            <g id="eyeWhites" fill="#fffaf0">
+              <path d="M457 493C478 493 519 503 534 518C549 532 548 553 545 577C541 612 529 630 502 631C472 633 435 628 420 614C402 597 404 571 408 546C414 515 429 493 457 493Z"/>
+              <path d="M696 521C736 520 763 522 776 542C790 564 786 600 778 624C770 649 753 659 719 658C681 657 647 653 630 638C614 623 615 600 619 575C626 537 646 523 696 521Z"/>
+            </g>
+            <g id="eyeInk" fill="#49334f">
+              <path d="M504 517C523 517 534 530 532 551L528 583C525 602 514 613 498 612C479 611 470 599 472 576L476 546C479 527 486 518 504 517Z"/>
+              <path d="M701 538C719 538 730 551 729 573L726 606C723 626 712 636 694 633C674 631 666 620 668 598L671 565C674 547 683 538 701 538Z"/>
+            </g>
+            <g id="idleBrows" fill="#7236a9">
+              <path d="M445 422C466 423 514 431 541 440Q555 444 550 461L545 480Q541 493 526 489C494 481 463 476 435 472Q423 471 427 455L430 438Q433 422 445 422Z"/>
+              <path d="M652 461C688 458 741 460 774 464Q788 465 788 483L787 500Q786 515 772 514C731 512 687 510 650 510Q637 510 637 497L638 477Q639 461 652 461Z"/>
+            </g>
+            <g id="idleFace">
+              <use href="#idleBrows"/>
+              <g class="blink"><use href="#eyeWhites"/><use href="#eyeInk"/></g>
+              <g fill="none" stroke="#925c96" stroke-width="19" stroke-linecap="round">
+                <path class="lip-rest" d="M542 654Q573 644 599 658"/>
+                <path class="lip-smirk" d="M542 654Q578 678 608 647"/>
+              </g>
+            </g>
+            <path id="armL" d="M476 752C435 759 381 782 350 810C328 830 320 847 325 870C329 890 343 902 364 901C392 901 414 883 410 861C425 858 438 844 436 829Q435 821 433 817C461 806 492 783 523 766Z"/>
+            <path id="armR" d="M743 774C788 766 833 797 856 830C879 862 872 897 847 917C827 933 799 935 776 933C758 944 727 946 707 938C693 932 689 919 693 906Q694 901 697 898C683 893 678 881 681 869C685 849 710 835 738 837L760 841Q750 823 743 803Z"/>
+            <path id="tear" d="M0 0C-4 11-14 24-14 34A14 14 0 0 0 14 34C14 24 5 9 0 0Z" fill="#86ddf4" stroke="#d8f8ff" stroke-width="3.5"/>
+            <path id="spiral" d="M0 0C6-9 15-2 11 7C6 18-12 15-16 2C-21-14-5-29 12-24C35-18 38 10 23 26" fill="none" stroke="#613d79" stroke-width="9" stroke-linecap="round"/>
+            <path id="dizzyStar" d="m0-6 2.1 3.9 4.4.8-3.1 3.1.5 4.3L0 4.2l-4 1.9.6-4.4-3.1-3.1 4.4-.8Z"/>
+          </defs>
+          <g transform="translate(-1 -52) scale(.258)">
+            <g id="tailRecoil"><g class="tail-idle">
+              <path d="M901 1013C976 1030 1039 954 1016 864" fill="none" stroke="url(#hornPaint)" stroke-width="25" stroke-linecap="round"/>
+              <path d="M983 821Q987 804 1002 812C1021 820 1043 835 1054 849Q1063 860 1048 869C1028 883 1004 892 985 898Q971 901 971 885C970 865 977 835 983 821Z" fill="url(#hornPaint)"/>
+            </g></g>
+            <path d="M322 977C369 965 434 1005 471 1062L475 1092C437 1108 364 1121 317 1129L293 1089Z" fill="url(#bodyPaint)"/>
+            <path d="M477 752C550 731 683 735 764 770C828 792 862 839 894 896C935 957 951 1015 926 1066C906 1107 879 1116 830 1133L760 1160C706 1154 685 1132 637 1133C544 1134 474 1120 422 1081C366 1040 335 993 339 948C343 867 393 786 477 752Z" fill="url(#bodyPaint)"/>
+            <path d="M554 780C624 780 679 806 725 844C763 879 786 939 781 981C777 1044 722 1086 652 1100C584 1113 516 1108 467 1087C399 1059 359 1012 360 947C356 891 382 837 431 807C464 788 511 781 554 780Z" fill="url(#bellyPaint)"/>
+            <path d="M782 1001Q817 982 854 1005Q822 979 784 994Z" fill="#9d62d5" opacity=".6"/>
+            <g id="feetRecoil" fill="url(#violet)">
+              <path d="M280 938C314 940 345 971 359 1008C378 1058 373 1102 344 1121C323 1134 285 1133 263 1115C235 1091 211 1039 213 993C214 958 243 936 280 938Z"/>
+              <path d="M735 969C771 969 796 993 802 1029C810 1070 796 1119 771 1147C752 1168 726 1173 698 1171C660 1170 639 1148 639 1105C638 1060 650 1010 687 983C702 973 720 968 735 969Z"/>
+            </g>
+            <g class="arm arm-l"><use href="#armL" transform="translate(3 6)" fill="#965cce"/><use href="#armL" fill="url(#violet)"/></g>
+            <g class="arm arm-r"><use href="#armR" transform="translate(3 7)" fill="#9d61db"/><use href="#armR" fill="url(#violet)"/></g>
+            <g id="headRecoil">
+              <use href="#modelHead"/>
+              <use class="heat" href="#headShape" fill="#f171a6"/>
+              <g class="anger-sign" fill="none" stroke="#8f376c" stroke-width="12" stroke-linecap="round">
+                <path d="M814 465q-1 14-13 18m23-12q4 12 15 13m-15 6q-1 12-13 17"/>
+              </g>
+              <g class="rest-faces">
+                <g class="face f0"><use href="#idleFace"/></g>
+                <g class="face f1">
+                  <g fill="#7539a8"><rect x="426" y="466" width="114" height="40" rx="14" transform="rotate(15 483 486)"/><rect x="644" y="443" width="139" height="43" rx="14" transform="rotate(-13 715 464)"/></g>
+                  <path d="M431 535Q472 523 526 546C530 566 522 595 505 602C484 611 451 606 436 599C423 590 419 553 431 535Z" fill="#fffaf0"/>
+                  <ellipse cx="492" cy="567" rx="19" ry="29" fill="#4b3353"/>
+                  <path d="M655 515C681 503 734 509 756 532C774 550 770 596 756 614C742 630 689 629 663 617C643 607 641 535 655 515Z" fill="#fffaf0"/>
+                  <ellipse cx="697" cy="571" rx="23" ry="36" fill="#4b3353"/>
+                  <path d="M541 666Q572 632 607 653L628 666Q631 679 615 681L553 683Q538 682 541 666Z" fill="#765074"/>
+                  <path d="M549 667Q581 644 606 658L618 667Q584 662 549 672Z" fill="#fff4e5"/>
+                  <use href="#tear" transform="translate(422 575) rotate(17) scale(.62)"/>
+                </g>
+                <g class="face f2">
+                  <path d="M412 521Q471 514 541 552Q554 615 514 623Q454 634 425 607Q406 584 412 521ZM621 557Q684 535 781 514Q794 571 768 611Q734 638 654 623Q623 616 621 589Z" fill="#fff7e8"/>
+                  <g fill="#4e294f"><ellipse cx="516" cy="571" rx="20" ry="29"/><ellipse cx="657" cy="577" rx="21" ry="30"/></g>
+                  <g fill="none" stroke="#64338c" stroke-width="43" stroke-linecap="round"><path d="m434 492 102 42m104 3 126-48"/></g>
+                  <path d="M528 679Q565 619 615 642Q642 655 649 686Q614 676 566 687Q531 695 528 679Z" fill="#60354f"/>
+                  <path d="M553 655Q585 636 611 649L624 658Q585 652 546 669Z" fill="#fff5dc"/>
+                  <path d="M548 682Q575 666 601 676L610 680Z" fill="#eb8baf"/>
+                </g>
+                <g class="face f3">
+                  <g fill="none" stroke="#743ba4" stroke-width="36" stroke-linecap="round"><path d="M434 475q46-1 92-37m126 10q51 33 110 33"/></g>
+                  <use href="#eyeWhites"/>
+                  <g fill="#533963"><ellipse cx="504" cy="555" rx="35" ry="50"/><ellipse cx="685" cy="582" rx="40" ry="53"/></g>
+                  <g fill="#fffaf8"><ellipse cx="512" cy="535" rx="12" ry="15"/><circle cx="492" cy="570" r="7"/><ellipse cx="699" cy="559" rx="14" ry="16"/><circle cx="673" cy="596" r="8"/></g>
+                  <path d="M425 606Q461 619 508 610M640 623Q689 646 750 634" fill="none" stroke="#b6eff7" stroke-width="10" stroke-linecap="round"/>
+                  <path d="M535 673q12-19 24-9t20 0q10-10 22 0t19-1" fill="none" stroke="#815079" stroke-width="15" stroke-linecap="round"/>
+                </g>
+                <g class="face f4">
+                  <g fill="none" stroke="#783da7" stroke-width="36" stroke-linecap="round"><path d="m433 467 94-16m136 12 101 20"/></g>
+                  <use href="#eyeWhites"/>
+                  <use href="#spiral" transform="translate(478 562) rotate(-12) scale(1.37)"/><use href="#spiral" transform="translate(699 586) rotate(28) scale(1.45)"/>
+                  <path d="M545 658q19-17 37 0t41 0q-12 36-43 33-22-1-35-33Z" fill="#76476e"/>
+                  <path d="M578 676q13-12 27-5-10 18-24 15Z" fill="#ec94b2"/>
+                </g>
+              </g>
+              <g class="tears">
+                <g class="teardrop"><use href="#tear" transform="translate(421 607) rotate(11) scale(.70)"/></g>
+                <g class="teardrop second"><use href="#tear" transform="translate(760 640) rotate(-13) scale(.76)"/></g>
+              </g>
+              <g id="flinchFace">
+                <g class="hit-face hit-tap">
+                  <path d="m437 501 91 27m119-55 105-13" class="brow-line"/>
+                  <path d="M432 543l75 24-70 21 M749 553l-78 26 74 18" class="eye-line"/>
+                  <path d="M553 655q34-13 64 10" class="lip-line"/>
+                  <path d="m378 581 23 5m-21 12 21-2" class="cheek-line"/>
+                </g>
+                <g class="hit-face hit-slap">
+                  <path d="m425 512 98 17m130-85 102-9" class="brow-line"/>
+                  <path d="M427 553l74 13-60 24 M758 539l-75 26 65 21" class="eye-line"/>
+                  <path d="M576 656Q609 628 662 647Q683 661 661 678Q625 690 580 675Z" fill="#704466"/>
+                  <path d="M618 673q21-15 42-7-15 13-42 7Z" fill="#ef9ab8"/>
+                  <path d="m369 566 33 11m-39 9 34 3m-21 16 25-5" class="cheek-line"/>
+                </g>
+                <g class="hit-face hit-heavy">
+                  <path d="m425 451 91-35m138 6 108 28" class="brow-line"/>
+                  <path d="M426 532l83 31-71 29 M756 541l-85 34 73 23" class="eye-line"/>
+                  <path d="M533 658C541 624 602 612 633 641C655 668 640 725 607 736C562 753 521 709 533 658Z" fill="#60334f"/>
+                  <path d="M550 706q35-38 79-13-9 40-43 40-22 0-36-27Z" fill="#ea8fae"/>
+                </g>
+              </g>
+              <g class="ko-face">
+                <path d="m431 472 92-12m137 10 100 14" class="brow-line"/>
+                <path d="m441 529 70 62m-2-63-70 62m229-49 74 64m-2-66-73 62" class="eye-line"/>
+                <path d="M541 663q34 20 74-1" class="lip-line"/>
+                <path d="M581 678q19-2 36-12l1 22q-3 22-21 20-16-2-16-30Z" fill="#ed96b2"/>
+              </g>
+            </g>
+          </g>
+          <g class="dizzy"><g class="stars">
+            <path d="M86 26q15-12 44-14m65-1q29 3 41 13" fill="none" stroke="#efd3a5" stroke-width="1.4" stroke-linecap="round"/>
+            <g fill="#ffdc83" stroke="#8c5973" stroke-width=".9"><use href="#dizzyStar" transform="translate(88 27) rotate(-14)"/><use href="#dizzyStar" transform="translate(162 19) scale(.77)"/><use href="#dizzyStar" transform="translate(236 23) rotate(18) scale(.88)"/></g>
+          </g></g>
+          <ellipse id="target" cx="160" cy="133" rx="126" ry="132" fill="none"/>
+        </svg>
+      </div>
+      <canvas id="fx" aria-hidden="true"></canvas><span id="charge" hidden>蓄力中…</span>
+    </div>
+    <footer aria-label="操作提示">
+      <ul class="play-notes">
+        <li><span id="tap" aria-hidden="true">·</span>轻点屏幕，出一记轻拳。</li>
+        <li><span id="slap" aria-hidden="true">·</span>来回划过小恶魔，每划过一次算一掌。</li>
+        <li><span id="heavy" aria-hidden="true">·</span>长按蓄力，光环蓄满后松手打出重拳。</li>
+      </ul>
+      <small class="tally">本轮伤害 <strong id="total">0</strong></small>
+    </footer>
+  </div>
+  <div id="flash"></div>
+  <div id="end" role="dialog" aria-modal="true" aria-labelledby="rank" hidden>
+    <div class="ticket glass"><div class="result-head"><b class="ko">K.O.</b><div><small>本轮评级</small><h2 id="rank">解压大师</h2></div></div>
+      <dl class="results"><div><dt>总伤害</dt><dd class="mono" id="finalDamage"></dd></div><div><dt>最高连击</dt><dd class="mono" id="finalCombo"></dd></div></dl>
+      <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1-1 6M5 3v6h6"/></svg>再揍一轮</button><p class="sign">“打完就滚去学习。”　小恶魔</p>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const game = $('game'), camera = $('camera'), arena = $('arena'), devil = $('devil');
+  const canvas = $('fx'), pen = canvas.getContext('2d'), meter = $('meter');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const random = (lo, hi) => lo + Math.random() * (hi - lo);
+  const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
+  const HP = 420, COMBO_MS = 1250, HOLD_MS = 650, TAU = Math.PI * 2;
+  const phases = [
+    [.78, '得意', '#deb5ff', ['就这？', '没吃饭吗？', '继续，我看着呢。']],
+    [.53, '吃痛', '#f4c0e8', ['嘶！刚才那下不算。', '你还真打啊？', '我嘴硬，脸可不硬！']],
+    [.32, '暴怒', '#ffb4ae', ['谁红温了？我这是腮红！', '有本事你再来一下！', '我数到三……一！']],
+    [.16, '求饶', '#8ad7eb', ['别打了，我去学习还不行吗？', '书都翻开了，真的！', '手下留脸啊！']],
+    [-1, '眩晕', '#ffd657', ['怎么有两本高数？', '星星怎么还带学分啊？', '扶我起来，我还能背词。']]
+  ];
+  let hp, total, combo, best, phase, quote, saidAt, lastHit, mode, showAt, hits, heavies;
+  let width, height, size, gesture = null, frameId = 0, previous = 0;
+  let freezeUntil = 0, slowUntil = 0, flashAt = -1e5, shake = 0;
+  let spring, canvasDirty = false, sparks = [], rings = [], words = [], trails = [];
+
+  const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
+  let flinchUntil = 0, posing = false;
+
+  function poseParts(wave, direction, charge) {
+    const active = Math.abs(wave) > .001 || charge > 0;
+    if (!active && !posing) return;
+    posing = active;
+    const side = wave * direction;
+    head.style.transform = active
+      ? 'translate('+side*46+'px,'+(wave*41+charge*9)+'px) rotate('+side*23+'deg) skewX('+(-side*19)+'deg) scale('+(1+wave*.22)+','+(1-wave*.34)+')' : '';
+    tail.style.transform = active ? 'rotate('+(-side*82+charge*6)+'deg)' : '';
+    feet.style.transform = active ? 'translateY('+(-wave*24)+'px) rotate('+(-side*17)+'deg)' : '';
+  }
+
+  function resize() {
+    width = arena.clientWidth; height = arena.clientHeight;
+    size = Math.min(width * .95, height * .79 * 320 / 280, 440);
+    arena.style.setProperty('--size', size + 'px');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function animate(el, frames, ms) {
+    if (motionPref.matches || !el.animate) return;
+    for (const a of el.getAnimations?.() || []) a.cancel();
+    el.animate(frames, {duration: ms, easing: 'ease-out'});
+  }
+  function speak(first, now) {
+    const lines = phases[phase][3];
+    quote = first ? 0 : (quote + 1) % lines.length;
+    $('line').textContent = lines[quote]; saidAt = now;
+    animate($('line'), [{transform:'rotate(-4deg) scale(.92)'},{transform:'rotate(-1deg) scale(1.035)'},{transform:'rotate(-2deg) scale(1)'}], 240);
+  }
+  function hud(now, fresh) {
+    const fraction = hp / HP;
+    $('hp').textContent = hp; $('total').textContent = total; $('comboOut').textContent = '×' + combo;
+    meter.setAttribute('aria-valuenow', hp);
+    for (const bar of meter.children) bar.style.transform = 'scaleX(' + fraction + ')';
+    const next = phases.findIndex(p => fraction > p[0]);
+    if (fresh || phase !== next) {
+      phase = next; devil.dataset.phase = String(phase); $('mood').textContent = phases[phase][1];
+      game.style.setProperty('--mood', phases[phase][2]); speak(true, now);
+    } else if (hits % 3 === 0 && now - saidAt > 800) speak(false, now);
+  }
+
+  // 一层低鼓、一层噪声，再叠随连击升高的音头。
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let audio, master, noise, audible = true;
+  function wakeAudio() {
+    if (!audible || !AudioEngine) return;
+    try {
+      if (!audio) {
+        audio = new AudioEngine();
+        master = audio.createGain(); master.gain.value = .55;
+        const limiter = audio.createDynamicsCompressor();
+        master.connect(limiter); limiter.connect(audio.destination);
+        noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .19), audio.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = random(-1, 1);
+      }
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+    } catch { audible = false; $('sound').setAttribute('aria-pressed', 'false'); }
+  }
+  function voice(source, t, duration, volume, filter) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(.0001, t); gain.gain.linearRampToValueAtTime(volume, t + .004);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+    if (filter) { source.connect(filter); filter.connect(gain); } else source.connect(gain);
+    gain.connect(master); source.start(t); source.stop(t + duration + .006);
+    source.onended = () => { source.disconnect(); if (filter) filter.disconnect(); gain.disconnect(); };
+  }
+  function tone(type, from, to, t, length, volume) {
+    const osc = audio.createOscillator(); osc.type = type;
+    osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    voice(osc, t, length, volume);
+  }
+  function smack(kind) {
+    if (!audible || !audio || audio.state==='closed' || !master || !noise) return;
+    const t = audio.currentTime, heavy = kind === 'heavy', slap = kind === 'slap';
+    const pitch = 2 ** (Math.min(combo - 1, 36) / 27);
+    tone('sine', (heavy ? 158 : 124) * pitch, heavy ? 34 : 52, t, heavy ? .28 : .13, heavy ? .94 : .7);
+    tone('triangle', (slap ? 710 : 475) * pitch, 145 * pitch, t + .012, .075, .27);
+    const source = audio.createBufferSource(), band = audio.createBiquadFilter();
+    source.buffer = noise; band.type = 'bandpass'; band.Q.value = .75;
+    band.frequency.setValueAtTime((slap ? 2500 : 1650) * pitch, t);
+    band.frequency.exponentialRampToValueAtTime(heavy ? 340 : 880, t + .1);
+    voice(source, t, heavy ? .17 : .095, heavy ? .95 : .75, band);
+    if (heavy) tone('sine', 91, 40, t + .085, .22, .6);
+  }
+
+  // 手机通过脉冲时长和间隔表现力度，终结一击直接用 KO 节奏。
+  let pendingPulse = null;
+  function playPulse(pulse) {
+    try { return navigator.vibrate(pulse); } catch { return false; }
+  }
+  function vibrateHit(kind) {
+    if (typeof navigator.vibrate !== 'function') return;
+    const step = Math.min(combo - 1, 8), base = kind === 'slap' ? 21 : 12;
+    let pulse = base;
+    if (hp === 0) pulse = [90, 40, 125, 45, 245];
+    else if (kind === 'heavy') pulse = [42 + step * 2, 22, 75 + step * 2];
+    else if (combo >= 6) pulse = [base + step * 2, 15, 18 + step * 2, 21, 22 + step * 2];
+    else if (combo >= 2) pulse = [base + step * 2, 18, 12 + step * 3];
+    const sent = playPulse(pulse);
+    pendingPulse = !sent && kind === 'slap' && gesture && navigator.userActivation?.hasBeenActive === false
+      ? {id:gesture.id, pulse} : null;
+  }
+  // 有些手机要等首次抬指才允许震动。
+  function settlePulse(e) {
+    if (!pendingPulse || pendingPulse.id !== e.pointerId) return;
+    const {pulse} = pendingPulse;
+    pendingPulse = null;
+    if (e.type === 'pointerup' && navigator.userActivation?.hasBeenActive) playPulse(pulse);
+  }
+  window.addEventListener('pointerup',settlePulse);
+  window.addEventListener('pointercancel',settlePulse);
+
+  $('sound').hidden = !AudioEngine;
+  $('sound').onclick = () => {
+    audible = !audible; if (audible) wakeAudio();
+    if (master) master.gain.setTargetAtTime(audible ? .55 : 0, audio.currentTime, .008);
+    $('sound').setAttribute('aria-pressed', String(audible));
+  };
+  const full = $('full'), root = document.documentElement;
+  full.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const fullElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  full.onclick = async () => {
+    try {
+      if (fullElement()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch {}
+  };
+  for (const event of ['fullscreenchange','webkitfullscreenchange'])
+    document.addEventListener(event, () => full.setAttribute('aria-pressed', String(!!fullElement())));
+
+  const colors = ['#fff1fe','#ffadd5','#d19dff','#ffdc9f','#a4d8ff'];
+  function burst(x, y, dir, kind, damage) {
+    const heavy = kind === 'heavy', reduced = motionPref.matches, unit = size / 320;
+    const count = reduced ? 4 : heavy ? 34 : kind === 'slap' ? 17 : 12;
+    for (let i = 0; i < count; i++) {
+      const a = TAU * (i + Math.random()) / count, v = random(80, heavy ? 430 : 280) * unit;
+      sparks.push({x,y,vx:Math.cos(a)*v+dir*25,vy:Math.sin(a)*v-40,r:random(2.5,6.5)*unit,
+        spin:random(-9,9),angle:a,age:0,life:random(.23,.52),color:colors[i%colors.length],shape:i%3});
+    }
+    rings.push({x,y,age:0,life:heavy ? .37 : .22,r:(heavy ? 83 : 47)*unit});
+    const cx = width*.5 + spring.x, font = clamp(size * (heavy ? .19 : .126), 22, heavy ? 75 : 49);
+    const side = Math.abs(x-cx)>size*.11 ? Math.sign(x-cx) : hits%2 ? 1 : -1;
+    const outer = cx + side*Math.max(size*.255, Math.abs(x-cx)+font*.35);
+    words.push({x:clamp(outer,font*1.08,width-font*1.08),y:clamp(y-font*.24,font*1.7,height-12),
+      vx:side*18,age:0,life:heavy ? .96 : .69,font,kind,text:'−'+damage,side});
+    if (sparks.length > 180) sparks.splice(0, sparks.length - 180);
+    if (rings.length > 12) rings.shift();
+    if (words.length > 10) words.shift();
+  }
+  function starPath(n, outer, inner) {
+    pen.beginPath();
+    for (let i=0; i<n*2; i++) {
+      const a=i*Math.PI/n-Math.PI/2, r=i%2?inner:outer;
+      if (i===0) pen.moveTo(0,-r); else pen.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    pen.closePath();
+  }
+  function paint(dt, now, charge) {
+    const active=Boolean(charge || trails.length || rings.length || sparks.length || words.length);
+    if (!active && !canvasDirty) return;
+    canvasDirty=active;
+    pen.clearRect(0,0,width,height); pen.lineJoin='round'; pen.lineCap='round';
+    if (!active) return;
+    if (charge > 0) {
+      const cx=width*.5+spring.x, cy=height*.53+spring.y, r=size*.385;
+      pen.beginPath(); pen.arc(cx,cy,r,0,TAU); pen.strokeStyle='#e2c3ff36'; pen.lineWidth=5; pen.stroke();
+      pen.beginPath(); pen.arc(cx,cy,r,-Math.PI/2,TAU*charge-Math.PI/2);
+      pen.strokeStyle='#35213d'; pen.lineWidth=7; pen.stroke();
+      pen.strokeStyle=charge>=1?'#ffcea2':'#f5d8ff'; pen.lineWidth=3.5; pen.stroke();
+      const a=TAU*charge-Math.PI/2;
+      pen.beginPath(); pen.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,4,0,TAU); pen.fillStyle='#ffedff'; pen.fill();
+    }
+    for (const t of trails) {
+      const alpha=1-(now-t.at)/125; if (alpha<=0) continue;
+      pen.globalAlpha=alpha*.8; pen.beginPath(); pen.moveTo(t.x1,t.y1); pen.lineTo(t.x2,t.y2);
+      pen.strokeStyle='#a362c7'; pen.lineWidth=7*alpha+1; pen.stroke();
+      pen.strokeStyle='#fff9df'; pen.lineWidth=3*alpha+1; pen.stroke();
+    }
+    trails=trails.filter(t=>now-t.at<125); pen.globalAlpha=1;
+    for (const p of rings) {
+      p.age+=dt; const k=Math.min(1,p.age/p.life);
+      pen.save(); pen.translate(p.x,p.y); pen.globalAlpha=1-k;
+      if (k<.58) {
+        starPath(8,p.r*(.33+.52*k),p.r*.14);
+        pen.fillStyle='#fff6d1'; pen.fill(); pen.strokeStyle='#452440'; pen.lineWidth=2; pen.stroke();
+      }
+      pen.beginPath(); pen.arc(0,0,p.r*(.2+k),0,TAU); pen.strokeStyle='#fff9e2'; pen.lineWidth=1+3*(1-k); pen.stroke(); pen.restore();
+    }
+    rings=rings.filter(p=>p.age<p.life);
+    for (const p of sparks) {
+      p.age+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=480*dt; p.angle+=p.spin*dt;
+      pen.save(); pen.globalAlpha=clamp((p.life-p.age)*7,0,1);
+      pen.translate(p.x,p.y); pen.rotate(p.angle); pen.fillStyle=p.color; pen.strokeStyle='#372339'; pen.lineWidth=1.2;
+      if (p.shape===0) starPath(4,p.r*1.35,p.r*.35);
+      else if (p.shape===1) { pen.beginPath(); pen.rect(-p.r,-p.r*.36,p.r*2.6,p.r*.72); }
+      else { pen.beginPath(); pen.arc(0,0,p.r*.59,0,TAU); }
+      pen.fill(); pen.stroke(); pen.restore();
+    }
+    sparks=sparks.filter(p=>p.age<p.life);
+    for (const w of words) {
+      w.age+=dt; const k=Math.min(1,w.age/w.life), heavy=w.kind==='heavy';
+      pen.save(); pen.globalAlpha=Math.min(1,(1-k)*4); pen.textAlign='center'; pen.textBaseline='middle';
+      pen.translate(w.x+w.vx*k,w.y-Math.sin(k*Math.PI/2)*w.font*.94);
+      pen.rotate(w.side*.075); const pop=1+.29*Math.sin(Math.min(1,k*4)*Math.PI); pen.scale(pop,pop);
+      pen.font='1000 italic '+w.font+'px system-ui,sans-serif'; pen.lineWidth=heavy?8:6; pen.strokeStyle='#302038';
+      pen.strokeText(w.text,1,3); pen.strokeText(w.text,0,0);
+      pen.fillStyle=heavy?'#ffd1ae':'#f9e6ff'; pen.fillText(w.text,0,0);
+      if (heavy) {
+        pen.font='900 '+Math.round(w.font*.30)+'px system-ui,sans-serif'; pen.lineWidth=4;
+        pen.strokeText('重拳暴击',0,-w.font*.66); pen.fillStyle='#ffe065'; pen.fillText('重拳暴击',0,-w.font*.66);
+      }
+      pen.restore();
+    }
+    words=words.filter(w=>w.age<w.life); pen.globalAlpha=1;
+  }
+
+  function bounds() {
+    const b=$('target').getBoundingClientRect();
+    return {x:b.left+b.width/2,y:b.top+b.height/2,rx:b.width/2||1,ry:b.height/2||1};
+  }
+  function strike(kind, clientX, clientY, direction) {
+    if (mode!=='play') return;
+    const now=performance.now(), b=bounds(), rect=arena.getBoundingClientRect();
+    const heavy=kind==='heavy', slap=kind==='slap';
+    combo=now-lastHit<=COMBO_MS ? combo+1 : 1; best=Math.max(best,combo); lastHit=now; hits++;
+    if (heavy) heavies++;
+    const base=heavy?random(48,58):slap?random(11,16):random(9,14);
+    const damage=Math.floor(base+Math.min(combo-1,16)*(heavy ? .65 : .38));
+    hp=Math.max(0,hp-damage); total+=damage;
+    const dx=clientX-b.x, dy=clientY-b.y;
+    const dir=direction || (Math.abs(dx)<12?(hits%2?1:-1):dx<0?1:-1);
+    const reach=Math.max(1,Math.hypot(dx/(b.rx*.65),dy/(b.ry*.65)));
+    const x=b.x-rect.left+dx/reach, y=b.y-rect.top+dy/reach;
+    const unit=size/320*(motionPref.matches ? .27 : 1);
+    spring.vx=clamp(spring.vx*.28+dir*(heavy?630:slap?435:330)*unit,-800,800);
+    spring.vy=clamp(spring.vy*.20-(heavy?730:370)*unit,-900,400);
+    spring.x+=dir*3*unit; spring.y-=2*unit; spring.age=0;
+    spring.power=(heavy ? .34 : slap ? .23 : .18)*(motionPref.matches ? .4 : 1); spring.dir=dir;
+    shake=motionPref.matches?1:heavy?13:slap?7:5;
+    freezeUntil=now+(heavy?72:23); if (heavy) { flashAt=now; slowUntil=now+430; }
+    burst(x,y,dir,kind,damage); hud(now,false); smack(kind);
+    $('flinchFace').setAttribute('transform', !heavy && dir < 0 ? 'translate(1190 0) scale(-1 1)' : 'translate(0 0)');
+    devil.dataset.hit=kind; flinchUntil=now+(heavy?265:slap?158:135);
+    if (hp===0) devil.dataset.ko='';
+    vibrateHit(kind);
+    animate($('comboOut'),[{transform:'scale(.91)'},{transform:'scale(1.29) rotate(-4deg)'},{transform:'scale(.98)'},{transform:'scale(1)'}],230);
+    animate($(kind),[{transform:'scale(1.25) translateY(-2px)'},{transform:'scale(1)'}],190);
+    if (hp===0) { mode='ko'; showAt=now+(heavy?1120:860); clearGesture(); }
+  }
+
+  // 每次穿过判定椭圆计一掌。圈内大幅折返也可连扇。
+  function begin(id,x,y) {
+    pendingPulse=null;
+    wakeAudio();
+    const r=document.createElement('i'), box=game.getBoundingClientRect();
+    r.className='ripple'; r.style.left=(x-box.left)+'px'; r.style.top=(y-box.top)+'px';
+    game.append(r); setTimeout(()=>r.remove(),460);
+    gesture={id,x,y,startX:x,startY:y,start:performance.now(),swipe:false,latched:false,raw:false,
+      travel:0,hit:false,ux:0,uy:0,furthest:0};
+  }
+  function clearGesture() {
+    const g=gesture; gesture=null; $('charge').hidden=true;
+    if (g && typeof g.id==='number' && game.hasPointerCapture(g.id)) game.releasePointerCapture(g.id);
+  }
+  function sample(x,y) {
+    const g=gesture; if (!g || mode!=='play') return;
+    if (!g.swipe && Math.hypot(x-g.startX,y-g.startY)<11) return;
+    const dx=x-g.x, dy=y-g.y, len=Math.hypot(dx,dy); if (!len) return;
+    g.swipe=true; g.travel+=len;
+    const b=bounds(), ax=(g.x-b.x)/b.rx, ay=(g.y-b.y)/b.ry;
+    const vx=dx/b.rx, vy=dy/b.ry;
+    const t=clamp(-(ax*vx+ay*vy)/(vx*vx+vy*vy),0,1);
+    const crosses=(ax+t*vx)**2+(ay+t*vy)**2<=1;
+    const projection=x*g.ux+y*g.uy;
+    g.furthest=Math.max(g.furthest,projection);
+    const reversed=g.furthest-projection>clamp(b.rx*.28,22,38);
+    const rect=arena.getBoundingClientRect();
+    if (!motionPref.matches) {
+      trails.push({x1:g.x-rect.left,y1:g.y-rect.top,x2:x-rect.left,y2:y-rect.top,at:performance.now()});
+      if (trails.length>45) trails.shift();
+    }
+    if (crosses && (!g.latched || reversed) && (!g.hit || g.travel>14)) {
+      g.hit=true; g.latched=true; g.travel=0; g.ux=dx/len; g.uy=dy/len; g.furthest=x*g.ux+y*g.uy;
+      strike('slap',g.x+t*dx,g.y+t*dy,Math.abs(dx)>len*.18?Math.sign(dx):0);
+    }
+    if ((ax+vx)**2+(ay+vy)**2>1.13**2) g.latched=false;
+    g.x=x; g.y=y;
+  }
+  function release(x,y) {
+    const g=gesture; if (!g) return;
+    wakeAudio();
+    clearGesture();
+    if (!g.swipe) strike(performance.now()-g.start>=HOLD_MS ? 'heavy' : 'tap',x,y,0);
+  }
+  game.addEventListener('pointerdown',e=>{
+    if (mode!=='play'||gesture||e.button!==0||e.target.closest('button, footer')) return;
+    e.preventDefault(); begin(e.pointerId,e.clientX,e.clientY);
+    try { game.setPointerCapture(e.pointerId); } catch {}
+  });
+  function trace(e) {
+    if (gesture?.id!==e.pointerId) return;
+    for (const p of e.getCoalescedEvents?.() || []) sample(p.clientX,p.clientY);
+    sample(e.clientX,e.clientY);
+  }
+  game.addEventListener('pointerrawupdate',e=>{
+    if (gesture?.id===e.pointerId) { gesture.raw=true; trace(e); }
+  });
+  game.addEventListener('pointermove',e=>{ if (!gesture?.raw) trace(e); });
+  game.addEventListener('pointerup',e=>{
+    if (gesture?.id!==e.pointerId) return;
+    sample(e.clientX,e.clientY); release(e.clientX,e.clientY);
+  });
+  game.addEventListener('pointercancel',e=>{ if (gesture?.id===e.pointerId) clearGesture(); });
+  game.addEventListener('lostpointercapture',e=>{
+    if (e.target===game && gesture?.id===e.pointerId && !game.hasPointerCapture(e.pointerId)) clearGesture();
+  });
+  game.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('keydown',e=>{
+    if (mode!=='play'||e.target.closest?.('button')||!['Space','Enter'].includes(e.code)) return;
+    e.preventDefault(); if (gesture||e.repeat) return;
+    const b=bounds(); begin(e.code,b.x,b.y);
+  });
+  window.addEventListener('keyup',e=>{ if (gesture?.id===e.code) release(gesture.x,gesture.y); });
+  arena.addEventListener('click',e=>{
+    if (e.detail===0 && mode==='play' && !gesture) { const b=bounds(); wakeAudio(); strike('tap',b.x,b.y,0); }
+  });
+  window.addEventListener('blur',()=>{ pendingPulse=null; clearGesture(); });
+
+  function finish() {
+    mode='end'; camera.style.transform=''; $('flash').style.opacity='0';
+    pen.clearRect(0,0,width,height); canvasDirty=false;
+    devil.style.transform='rotate(-4deg) scale(1.03,.97)'; $('fuse').style.transform='scaleX(0)';
+    $('rank').textContent=best>=15?'解压大师':best>=8?'连击高手':heavies>=3?'重拳专家':'解压新秀';
+    $('finalDamage').textContent=total; $('finalCombo').textContent='×'+best;
+    $('end').hidden=false; camera.inert=true; $('again').focus({preventScroll:true});
+  }
+  function frame(now) {
+    frameId=0;
+    const realDt=clamp((now-previous)/1000,0,.034); previous=now;
+    if (flinchUntil && now>=flinchUntil) { delete devil.dataset.hit; flinchUntil=0; }
+    if (mode==='ko' && now>=showAt) { finish(); return; }
+    const speed=now<freezeUntil?0:1-.76*clamp((slowUntil-now)/355,0,1);
+    const dt=realDt*speed, s=spring;
+    s.age+=dt; s.vx+=(-180*s.x-12*s.vx)*dt; s.vy+=(-190*s.y-11*s.vy)*dt;
+    s.x=clamp(s.x+s.vx*dt,-width*.19,width*.19); s.y=clamp(s.y+s.vy*dt,-height*.19,height*.13);
+    const held=gesture && !gesture.swipe ? now-gesture.start : 0;
+    const q=clamp((held-120)/(HOLD_MS-120),0,1);
+    $('charge').hidden=q===0;
+    if (q>0) {
+      const label=q>=1?'松手！重拳就绪':'按住蓄力…';
+      if ($('charge').textContent!==label) $('charge').textContent=label;
+    }
+    const quiet=motionPref.matches, bob=quiet?0:Math.sin(now/450)*size*.008;
+    const squash=s.power*Math.exp(-s.age*11)*Math.cos(s.age*29);
+    const stretch=1+squash+q*.085, jitter=Math.sin(s.age*100)*s.power*16*Math.exp(-s.age*14);
+    poseParts(squash,s.dir,q);
+    const tilt=clamp(s.x/size*110,-15,15)+s.dir*squash*18;
+    devil.style.transform='translate('+(s.x+jitter)+'px,'+(s.y+bob+q*4)+'px) rotate('+tilt+'deg) scale('+stretch+','+(1/stretch)+')';
+    $('shadow').style.transform='translateX(-50%) scaleX('+clamp(1+s.y/size*1.6,.6,1.1)+')';
+    const since=now-lastHit, amp=shake*Math.exp(-since/72);
+    camera.style.transform=amp>.12?'translate('+Math.cos(since*.13)*amp+'px,'+Math.sin(since*.19)*amp*.7+'px)':'';
+    $('flash').style.opacity=String(clamp(1-(now-flashAt)/175,0,1)*(quiet ? .12 : .74));
+    if (mode==='play' && combo && since>COMBO_MS) { combo=0; $('comboOut').textContent='×0'; }
+    $('fuse').style.transform='scaleX('+(combo ? clamp(1-since/COMBO_MS,0,1) : 0)+')';
+    if (mode==='play' && now-saidAt>5200) speak(false,now);
+    paint(dt,now,q);
+    if (!document.hidden) frameId=requestAnimationFrame(frame);
+  }
+  function run() {
+    if (!frameId && !document.hidden) { previous=performance.now(); frameId=requestAnimationFrame(frame); }
+  }
+  function reset() {
+    clearGesture(); hp=HP; total=combo=best=hits=heavies=0; phase=-1; mode='play';
+    delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
+    lastHit=flashAt=-1e5; freezeUntil=slowUntil=shake=0; sparks=[]; words=[]; rings=[]; trails=[];
+    spring={x:0,y:0,vx:0,vy:0,age:1,power:0,dir:1};
+    camera.inert=false; camera.style.transform=''; $('end').hidden=true;
+    hud(performance.now(),true); resize(); run();
+  }
+  $('again').onclick=()=>{ reset(); arena.focus({preventScroll:true}); };
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) { pendingPulse=null; clearGesture(); cancelAnimationFrame(frameId); frameId=0; }
+    else if (mode!=='end') run();
+  });
+  window.addEventListener('resize',resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(arena);
+  reset();
+})();
+</script>
+</body>
+</html>
