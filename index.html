@@ -123,9 +123,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
         <button class="icon" id="full" aria-label="全屏" aria-pressed="false" title="全屏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg>
         </button>
-        <button class="icon" id="vibtest" aria-label="测试震动" title="测试震动">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/></svg>
-        </button>
       </div></div>
       <div class="hud glass">
         <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><b id="hp">420</b> / 420</span></div>
@@ -454,12 +451,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   window.addEventListener('pointerup',settlePulse);
   window.addEventListener('pointercancel',settlePulse);
-
-  // 震动测试按钮：长震动，方便确认手机/浏览器是否支持。
-  $('vibtest').onclick = () => {
-    const ok = typeof navigator.vibrate === 'function' && playPulse([120, 60, 120, 60, 250]);
-    $('vibtest').setAttribute('aria-pressed', String(!!ok));
-  };
 
   $('sound').hidden = !AudioEngine;
   $('sound').onclick = () => {
