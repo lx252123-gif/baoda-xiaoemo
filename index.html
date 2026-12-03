@@ -42,6 +42,8 @@ h1 span{color:#e5c6ff}
 .meter i,.meter b{position:absolute;inset:1px;border-radius:inherit;transform-origin:left}
 .meter i{background:#fffaff;transition:transform .55s .22s ease-out}
 .meter b{background:linear-gradient(90deg,#aa80f1,#e2a7f4 55%,#ffb6cf);box-shadow:inset 0 2px 1px #ffe9ff8c;transition:transform .09s ease-out}
+.chain-info{display:flex;justify-content:space-between;gap:6px;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.25;font-weight:550;white-space:nowrap}
+#damageRate{color:var(--peach);font-variant-numeric:tabular-nums}
 .right{position:relative;padding-left:12px;border-left:1px solid #e9d6ff29;text-align:center}
 .right small{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em}
 #comboOut{display:block;color:var(--peach);font:1000 25px/1.05 var(--round);letter-spacing:-.06em;transform-origin:50% 70%;font-variant-numeric:tabular-nums}
@@ -83,7 +85,23 @@ h1 span{color:#e5c6ff}
 #shadow{position:absolute;left:50%;top:calc(53% + var(--size,280px)*.293);width:calc(var(--size,280px)*.54);height:calc(var(--size,280px)*.075);border-radius:50%;background:radial-gradient(ellipse,#382044a8,transparent 72%);transform:translateX(-50%)}
 #fx{z-index:3}
 #charge{position:absolute;z-index:4;left:50%;bottom:3%;transform:translateX(-50%);color:#fff0ce;background:#382044eb;border:1px solid #f3cdffa8;box-shadow:0 0 15px #dca7ff38;border-radius:20px;padding:5px 14px;font-size:13px;white-space:nowrap}
+#gather{position:absolute;z-index:4;left:0;top:0;pointer-events:none;will-change:transform}
 #flash{z-index:6;background:radial-gradient(ellipse,#fff8ff,#ffe6f8 65%,#e3c9ff);opacity:0}
+#flash.finish-flash{z-index:7;background:#fff}
+#surge{--flare:#ffd789;--glow:#c882ff;position:absolute;z-index:6;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,transparent 43%,#c176de36 77%,#e9a36263);animation:surgeFade .86s ease-out both}
+#surge[data-count="50"]{--flare:#fff0a7;--glow:#ff85c4;background:radial-gradient(ellipse at 50% 53%,transparent 38%,#f8af5b38 72%,#ff72b778)}
+#surge[data-count="finish"]{--flare:#fff3c4;--glow:#ffcb74;background:radial-gradient(ellipse at 50% 53%,transparent 35%,#ffb14729 72%,#ffd18c7d)}
+#surge::before,#surge::after{content:"";position:absolute;pointer-events:none}
+#surge::before{inset:-12%;background:repeating-conic-gradient(from 7deg at 50% 53%,transparent 0deg 8deg,var(--flare) 8.2deg 8.6deg,transparent 9deg 13deg,var(--glow) 13.2deg 13.5deg,transparent 13.8deg 21deg);-webkit-mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);mask-image:radial-gradient(ellipse,transparent 28%,#000c 66%);animation:surgeRays .86s ease-out both}
+#surge::after{left:50%;top:53%;width:150%;aspect-ratio:1;border:3px solid var(--flare);border-radius:50%;box-shadow:0 0 16px var(--glow),inset 0 0 10px var(--flare);animation:surgeRing .69s cubic-bezier(.15,.7,.28,1) both}
+.surge-caption{position:absolute;z-index:1;left:50%;top:26%;white-space:nowrap;text-align:center;transform:translate(-50%,-50%) rotate(-5deg);animation:surgeTitle .42s cubic-bezier(.16,1.2,.36,1) both}
+.surge-caption small,.surge-caption strong{display:block;color:var(--flare);paint-order:stroke fill;-webkit-text-stroke:3px #51284f;text-shadow:0 3px #58254e,0 6px 14px #301b46ba}
+.surge-caption small{font-size:clamp(15px,4vw,22px);font-weight:950;letter-spacing:.12em}
+.surge-caption strong{font-size:clamp(32px,9vw,54px);line-height:1.12;font-weight:1000;-webkit-text-stroke:5px #58254e}
+@keyframes surgeFade{0%{opacity:.25}9%,65%{opacity:1}100%{opacity:0}}
+@keyframes surgeRays{from{transform:scale(.76) rotate(-4deg)}to{transform:scale(1.12) rotate(2deg)}}
+@keyframes surgeRing{from{opacity:.95;transform:translate(-50%,-50%) scale(.13)}to{opacity:0;transform:translate(-50%,-50%) scale(2)}}
+@keyframes surgeTitle{from{opacity:0;transform:translate(-50%,-32%) rotate(-10deg) scale(.6)}55%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1.13)}to{transform:translate(-50%,-50%) rotate(-5deg) scale(1)}}
 .ripple{position:absolute;z-index:5;width:30px;height:30px;margin:-15px;border:2px solid #ffe4ff;border-radius:50%;box-shadow:0 0 9px #e9bdff95,inset 0 0 7px #d8adff80;pointer-events:none;animation:ripple .43s ease-out forwards}
 @keyframes ripple{from{opacity:.95;transform:scale(.33)}to{opacity:0;transform:scale(2.8)}}
 footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-top:9px;padding-bottom:calc(15px + env(safe-area-inset-bottom));cursor:default}
@@ -107,6 +125,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
 @media(max-width:350px){.actions{gap:5px}.icon{width:35px;height:35px}.tally{font-size:10px}.hud{gap:8px;grid-template-columns:minmax(0,1fr) 54px}}
 @media(max-height:430px){header{padding-top:3px}.row{height:30px}.logo{width:24px;height:24px}h1{font-size:21px}.icon{height:30px;width:34px}.hud{margin-top:3px;padding-block:5px}.speech{inset:6% auto auto 3%;max-width:36%}.play-notes{font-size:10px;line-height:1.3}footer{padding-block:2px calc(3px + env(safe-area-inset-bottom))}.ticket{padding:12px}.results{margin:8px 0;padding:4px}.sign{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.blink,.tail-idle,.lip-smirk,.lip-rest,#devil .stars,#devil .teardrop,.ticket{animation:none!important}.face,.arm,.rest-faces,.hit-face,.ko-face,.icon,#again,.meter b{transition:none}.ripple{animation-duration:.18s}}
+@media(prefers-reduced-motion:reduce){#surge,.surge-caption{animation:none}#surge::before,#surge::after{display:none}}
 </style>
 </head>
 <body>
@@ -125,12 +144,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
         </button>
       </div></div>
       <div class="hud glass">
-        <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><b id="hp">420</b> / 420</span></div>
-        <div class="meter" id="meter" role="progressbar" aria-label="小恶魔血量" aria-valuemin="0" aria-valuemax="420" aria-valuenow="420"><i></i><b></b></div></div>
+        <div><div class="health"><span class="vital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 18 1 13 1 8a6 6 0 0 1 11-3A6 6 0 0 1 23 8c0 5-6 10-11 13Z" fill="#f5b0d8"/><path d="M4 8q0-3 3-3" fill="none" stroke="#fff0fa" stroke-width="2" stroke-linecap="round"/></svg>生命值 · <b id="mood">得意</b></span><span class="hp-label mono"><b id="hp"></b> / <span id="hpMax"></span></span></div>
+        <div class="meter" id="meter" role="progressbar" aria-label="小恶魔血量" aria-valuemin="0"><i></i><b></b></div>
+        <div class="chain-info"><b id="damageRate"></b><span id="nextCrit"></span></div></div>
         <div class="right"><small>连击</small><strong id="comboOut">×0</strong><div class="fuse"><div id="fuse"></div></div></div>
       </div>
     </header>
-    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇，长按蓄满后松手暴击。键盘可用空格出拳或蓄力。">
+    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇。按住 0.65、1.45、2.6 秒依次进入三档，松手出拳。键盘可用空格出拳或蓄力。">
       <svg class="scenery" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
         <defs><path id="glint" d="M0-8Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-8Z"/></defs>
         <g fill="none" stroke="#ddb4ff" stroke-width="1" opacity=".23"><path d="m22 145 17-24 21 4 13-19m242 275 15 16 27-7"/><circle cx="39" cy="121" r="2"/><circle cx="330" cy="397" r="2.5"/></g>
@@ -294,18 +314,22 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
           <ellipse id="target" cx="160" cy="133" rx="126" ry="132" fill="none"/>
         </svg>
       </div>
-      <canvas id="fx" aria-hidden="true"></canvas><span id="charge" hidden>蓄力中…</span>
+      <canvas id="fx" aria-hidden="true"></canvas><span id="charge" role="status" hidden>蓄力中…</span>
     </div>
     <footer aria-label="操作提示">
       <ul class="play-notes">
         <li><span id="tap" aria-hidden="true">·</span>轻点屏幕，出一记轻拳。</li>
         <li><span id="slap" aria-hidden="true">·</span>来回划过小恶魔，每划过一次算一掌。</li>
-        <li><span id="heavy" aria-hidden="true">·</span>长按蓄力，光环蓄满后松手打出重拳。</li>
+        <li><span id="heavy" aria-hidden="true">·</span>长按蓄力后松手，指尖亮金光可放终结技。</li>
       </ul>
       <small class="tally">本轮伤害 <strong id="total">0</strong></small>
     </footer>
   </div>
-  <div id="flash"></div>
+  <canvas id="gather" aria-hidden="true" hidden></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="surge" hidden>
+    <div class="surge-caption" role="status"><small id="critCount"></small><strong id="critTitle"></strong></div>
+  </div>
   <div id="end" role="dialog" aria-modal="true" aria-labelledby="rank" hidden>
     <div class="ticket glass"><div class="result-head"><b class="ko">K.O.</b><div><small>本轮评级</small><h2 id="rank">解压大师</h2></div></div>
       <dl class="results"><div><dt>总伤害</dt><dd class="mono" id="finalDamage"></dd></div><div><dt>最高连击</dt><dd class="mono" id="finalCombo"></dd></div></dl>
@@ -322,7 +346,25 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
-  const HP = 420, COMBO_MS = 1250, HOLD_MS = 650, TAU = Math.PI * 2;
+  const HP = 3400, COMBO_MS = 1000, TAU = Math.PI * 2;
+  const baseDamage = {tap:12, slap:14};
+  const charges = [
+    {ms:650, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
+    {ms:1450, damage:48, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
+    {ms:2600, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]}
+  ];
+  function chargeLevel(ms) {
+    let level = 0;
+    for (const charge of charges) { if (ms < charge.ms) break; level++; }
+    return level;
+  }
+  const milestones = [
+    {count:30, bonus:240, title:'大暴击', note:659.25, pulse:[62,20,40,18,48]},
+    {count:50, bonus:520, title:'终极暴击', note:880, pulse:[73,24,48,22,61]}
+  ];
+  const surge = $('surge'), screenFlash = $('flash');
+  $('hpMax').textContent = HP;
+  meter.setAttribute('aria-valuemax', HP);
   const phases = [
     [.78, '得意', '#deb5ff', ['就这？', '没吃饭吗？', '继续，我看着呢。']],
     [.53, '吃痛', '#f4c0e8', ['嘶！刚才那下不算。', '你还真打啊？', '我嘴硬，脸可不硬！']],
@@ -332,11 +374,22 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   ];
   let hp, total, combo, best, phase, quote, saidAt, lastHit, mode, showAt, hits, heavies;
   let width, height, size, gesture = null, frameId = 0, previous = 0;
-  let freezeUntil = 0, slowUntil = 0, flashAt = -1e5, shake = 0;
+  let freezeUntil = 0, slowUntil = 0, surgeUntil = 0, flashAt = -1e5, whiteAt = -1e5, shake = 0;
   let spring, canvasDirty = false, sparks = [], rings = [], words = [], trails = [];
 
   const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
   let flinchUntil = 0, posing = false;
+  const gather = $('gather'), light = gather.getContext('2d'), chargeLabel = $('charge');
+  const focusRadius = 136;
+  gather.style.width = gather.style.height = focusRadius*2 + 'px';
+  const motes = Array.from({length:42}, (_, i) => ({
+    angle:i*2.39996, offset:Math.random(), speed:random(.74,1.32), reach:random(.62,1), width:random(1,2.3)
+  }));
+  const focusColors = [
+    ['#c4a2ff','#edddff'], ['#bc8dff','#f6e2ff'],
+    ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6']
+  ];
+  let focusGlow;
 
   function poseParts(wave, direction, charge) {
     const active = Math.abs(wave) > .001 || charge > 0;
@@ -356,6 +409,50 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gather.width = gather.height = Math.round(2*focusRadius*dpr);
+    light.setTransform(dpr,0,0,dpr,gather.width/2,gather.height/2);
+    focusGlow = light.createRadialGradient(0,0,0,0,0,53);
+    for (const [stop,color] of [[0,'#fff'],[.15,'#fff9d9'],[.35,'#ffe295e8'],[.62,'#ffc26a80'],[1,'#ffae4900']])
+      focusGlow.addColorStop(stop,color);
+  }
+  function paintCharge(held, level) {
+    const visible = held >= 120;
+    gather.hidden = chargeLabel.hidden = !visible;
+    if (!visible) return;
+    const info = charges[level-1];
+    const label = info ? info.ready + ' · ' + info.name : '蓄力中…';
+    if (chargeLabel.textContent !== label) chargeLabel.textContent = label;
+    const box = game.getBoundingClientRect();
+    const x = gesture.tipX-box.left, y = gesture.tipY-box.top;
+    gather.style.transform = 'translate('+(x-focusRadius)+'px,'+(y-focusRadius)+'px)';
+    light.clearRect(-focusRadius,-focusRadius,focusRadius*2,focusRadius*2);
+    const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
+    const palette = focusColors[level], reach = 55+level*22;
+    const count = quiet ? 6+level*2 : 9+level*11;
+    light.lineCap = 'round';
+    if (level===3) {
+      light.save();
+      const breathe = 1+.085*Math.sin(seconds*4.8);
+      light.scale(breathe,breathe); light.fillStyle = focusGlow;
+      light.fillRect(-53,-53,106,106); light.restore();
+    }
+    for (let i=0;i<count;i++) {
+      const m=motes[i], u=(m.offset+seconds*m.speed*(1+level*.13))%1;
+      const back=Math.max(0,u-.055-level*.009), turn=.65+level*.15;
+      const angle=m.angle+turn*u, r=reach*m.reach*(1-u)**1.16;
+      const tailAngle=m.angle+turn*back, tailR=reach*m.reach*(1-back)**1.16;
+      const px=Math.cos(angle)*r, py=Math.sin(angle)*r;
+      light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
+      light.strokeStyle=palette[i%2]; light.lineWidth=m.width+.22*level;
+      light.beginPath(); light.moveTo(Math.cos(tailAngle)*tailR,Math.sin(tailAngle)*tailR);
+      light.lineTo(px,py); light.stroke();
+      light.fillStyle=palette[1]; light.fillRect(px-1,py-1,2,2);
+    }
+    light.globalAlpha=1; light.fillStyle=palette[1];
+    const ray=level===3?24:2+level*2;
+    light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
+    light.quadraticCurveTo(2,2,0,ray); light.quadraticCurveTo(-2,2,-ray,0);
+    light.quadraticCurveTo(-2,-2,0,-ray); light.fill();
   }
   function animate(el, frames, ms) {
     if (motionPref.matches || !el.animate) return;
@@ -368,9 +465,32 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     $('line').textContent = lines[quote]; saidAt = now;
     animate($('line'), [{transform:'rotate(-4deg) scale(.92)'},{transform:'rotate(-1deg) scale(1.035)'},{transform:'rotate(-2deg) scale(1)'}], 240);
   }
+  function multiplier(count) {
+    return 1 + .5 * Math.floor(count / 10);
+  }
+  function comboHud() {
+    $('comboOut').textContent = '×' + combo;
+    $('damageRate').textContent = '伤害 ×' + multiplier(combo);
+    const next = milestones.find(m => m.count > combo);
+    $('nextCrit').textContent = next ? '下一暴击 ' + next.count + ' 连' : '里程碑全部达成';
+  }
+  function tickCombo(now) {
+    const clock = gesture?.savedCombo && !gesture.swipe ? gesture.start : now;
+    const remaining = COMBO_MS - (clock - lastHit);
+    if (mode === 'play' && combo && remaining < 0) { combo = 0; comboHud(); }
+    $('fuse').style.transform = 'scaleX(' + (combo ? clamp(remaining / COMBO_MS,0,1) : 0) + ')';
+  }
+  function showSurge(milestone, finisher, now) {
+    if (!surge.hidden) { surge.hidden = true; void surge.offsetWidth; }
+    surge.dataset.count = milestone ? milestone.count : 'finish';
+    const caption = milestone ? milestone.count + ' 连击 · 额外 +' + milestone.bonus : '三档蓄力';
+    $('critCount').textContent = finisher && milestone ? '终结一拳 · ' + caption : caption;
+    $('critTitle').textContent = milestone ? milestone.title : charges[2].name;
+    surge.hidden = false; surgeUntil = now + 860;
+  }
   function hud(now, fresh) {
     const fraction = hp / HP;
-    $('hp').textContent = hp; $('total').textContent = total; $('comboOut').textContent = '×' + combo;
+    $('hp').textContent = hp; $('total').textContent = total; comboHud();
     meter.setAttribute('aria-valuenow', hp);
     for (const bar of meter.children) bar.style.transform = 'scaleX(' + fraction + ')';
     const next = phases.findIndex(p => fraction > p[0]);
@@ -411,36 +531,60 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + length);
     voice(osc, t, length, volume);
   }
-  function smack(kind) {
-    if (!audible || !audio || audio.state==='closed' || !master || !noise) return;
-    const t = audio.currentTime, heavy = kind === 'heavy', slap = kind === 'slap';
-    const pitch = 2 ** (Math.min(combo - 1, 36) / 27);
-    tone('sine', (heavy ? 158 : 124) * pitch, heavy ? 34 : 52, t, heavy ? .28 : .13, heavy ? .94 : .7);
-    tone('triangle', (slap ? 710 : 475) * pitch, 145 * pitch, t + .012, .075, .27);
-    const source = audio.createBufferSource(), band = audio.createBiquadFilter();
-    source.buffer = noise; band.type = 'bandpass'; band.Q.value = .75;
-    band.frequency.setValueAtTime((slap ? 2500 : 1650) * pitch, t);
-    band.frequency.exponentialRampToValueAtTime(heavy ? 340 : 880, t + .1);
-    voice(source, t, heavy ? .17 : .095, heavy ? .95 : .75, band);
-    if (heavy) tone('sine', 91, 40, t + .085, .22, .6);
+  function noiseHit(type, from, to, t, duration, volume) {
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    source.buffer = noise; filter.type = type; filter.Q.value = .75;
+    filter.frequency.setValueAtTime(from, t);
+    filter.frequency.exponentialRampToValueAtTime(to, t + duration);
+    voice(source, t, duration, volume, filter);
   }
-
-  // 手机通过脉冲时长和间隔表现力度，终结一击直接用 KO 节奏。
-  let pendingPulse = null;
+  function smack(kind, milestone, level) {
+    if (!audible || !audio || audio.state==='closed' || !master || !noise) return;
+    const t = audio.currentTime, heavy = kind === 'heavy';
+    const pitch = 2 ** (Math.min(combo - 1, 36) / 27);
+    if (kind === 'slap') {
+      // 两次干脆的掌响，中间留出可听见的空隙。
+      const lift = Math.sqrt(pitch);
+      noiseHit('bandpass', 1750*lift, 1100*lift, t, .033, 1.08);
+      noiseHit('highpass', 3100*lift, 1900*lift, t+.046, .053, .84);
+      tone('triangle', 365*lift, 158, t+.047, .035, .23);
+    } else {
+      tone('sine', (heavy ? 158 : 124) * pitch, heavy ? 34 : 52, t, heavy ? .28 : .13, heavy ? .94 : .7);
+      tone('triangle', 475 * pitch, 145 * pitch, t+.012, .075, .27);
+      noiseHit('bandpass', 1650*pitch, heavy ? 340 : 880, t, heavy ? .17 : .095, heavy ? .95 : .75);
+      if (heavy) tone('sine', 91, 40, t+.085, .17+level*.05, .6);
+      if (level >= 2) noiseHit('lowpass', 2300, 320, t+.10, .15, .58);
+      if (level === 3) tone('triangle', 540, 90, t+.14, .27, .24);
+    }
+    if (milestone) {
+      tone('sine', 116, 36, t + .025, .36, .74);
+      tone('triangle', milestone.note, milestone.note, t + .085, .13, .17);
+      tone('triangle', milestone.note*1.5, milestone.note*1.5, t + .16, .24, .14);
+    }
+  }
+  const koPulse = [52,28,96];
+  let pendingPulse = null, strongPulseUntil = 0;
   function playPulse(pulse) {
     try { return navigator.vibrate(pulse); } catch { return false; }
   }
-  function vibrateHit(kind) {
+  function vibrateHit(kind, milestone, level, now) {
     if (typeof navigator.vibrate !== 'function') return;
-    const step = Math.min(combo - 1, 8), base = kind === 'slap' ? 25 : 15;
-    let pulse = base;
-    if (hp === 0) pulse = [60, 40, 90, 45, 180];
-    else if (kind === 'heavy') pulse = [35 + step * 2, 25, 55 + step * 2];
-    else if (combo >= 6) pulse = [base + step * 2, 15, 20 + step * 2, 18, 22 + step * 2];
-    else if (combo >= 2) pulse = [base + step * 2, 15, 15 + step * 2];
+    const lift = Math.min(4, 2*Math.floor(combo/10));
+    let pulse = [(kind === 'slap' ? 23 : 17) + lift];
+    if (level) pulse = charges[level-1].pulse;
+    if (milestone) pulse = milestone.pulse;
+    if (milestone || level===3) strongPulseUntil = now + pulse[0];
+    if (hp===0) pulse = [...pulse, 32, ...koPulse];
+    // 连打时新指令会替换旧震动，保住暴击的第一段长震。
+    if (!milestone && !level && hp > 0 && now < strongPulseUntil) {
+      const [first, ...rest] = pulse;
+      pulse = [Math.max(first, Math.ceil(strongPulseUntil-now)), ...rest];
+    }
     const sent = playPulse(pulse);
-    pendingPulse = !sent && kind === 'slap' && gesture && navigator.userActivation?.hasBeenActive === false
-      ? {id:gesture.id, pulse} : null;
+    if (!sent && kind === 'slap' && gesture && navigator.userActivation?.hasBeenActive === false) {
+      const priority = hp === 0 ? Infinity : (milestone?.count ?? 0);
+      if (!pendingPulse || priority >= pendingPulse.priority) pendingPulse = {id:gesture.id, pulse, priority};
+    } else pendingPulse = null;
   }
   // 有些手机要等首次抬指才允许震动。
   function settlePulse(e) {
@@ -451,7 +595,6 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
   window.addEventListener('pointerup',settlePulse);
   window.addEventListener('pointercancel',settlePulse);
-
   $('sound').hidden = !AudioEngine;
   $('sound').onclick = () => {
     audible = !audible; if (audible) wakeAudio();
@@ -471,20 +614,26 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     document.addEventListener(event, () => full.setAttribute('aria-pressed', String(!!fullElement())));
 
   const colors = ['#fff1fe','#ffadd5','#d19dff','#ffdc9f','#a4d8ff'];
-  function burst(x, y, dir, kind, damage) {
-    const heavy = kind === 'heavy', reduced = motionPref.matches, unit = size / 320;
-    const count = reduced ? 4 : heavy ? 34 : kind === 'slap' ? 17 : 12;
+  function burst(x, y, dir, kind, damage, milestone, level) {
+    const special = !!milestone || level===3, big = level>0 || special;
+    const reduced = motionPref.matches, unit = size / 320;
+    const count = reduced ? 4 : special ? 56 : level ? 24+level*10 : kind === 'slap' ? 17 : 12;
     for (let i = 0; i < count; i++) {
-      const a = TAU * (i + Math.random()) / count, v = random(80, heavy ? 430 : 280) * unit;
+      const a = TAU * (i + Math.random()) / count, v = random(80, big ? 410+22*level : 280) * unit;
       sparks.push({x,y,vx:Math.cos(a)*v+dir*25,vy:Math.sin(a)*v-40,r:random(2.5,6.5)*unit,
-        spin:random(-9,9),angle:a,age:0,life:random(.23,.52),color:colors[i%colors.length],shape:i%3});
+        spin:random(-9,9),angle:a,age:0,life:random(.23,.52),color:level>=2 && i%2 ? focusColors[level][0] : colors[i%colors.length],shape:i%3});
     }
-    rings.push({x,y,age:0,life:heavy ? .37 : .22,r:(heavy ? 83 : 47)*unit});
-    const cx = width*.5 + spring.x, font = clamp(size * (heavy ? .19 : .126), 22, heavy ? 75 : 49);
+    rings.push({x,y,age:0,life:big ? .37 : .22,r:(special ? 112 : big ? 83 : 47)*unit});
+    if (level>=2 && !reduced) {
+      rings.push({x,y,age:0,life:.52,r:(level===3?158:120)*unit,echo:'#ffdbab'});
+      if (level===3) rings.push({x,y,age:0,life:.64,r:185*unit,echo:'#fff5dd'});
+    }
+    const cx = width*.5 + spring.x, font = clamp(size * (special ? .21 : big ? .19 : .126), 22, special ? 78 : big ? 75 : 49);
     const side = Math.abs(x-cx)>size*.11 ? Math.sign(x-cx) : hits%2 ? 1 : -1;
     const outer = cx + side*Math.max(size*.255, Math.abs(x-cx)+font*.35);
-    words.push({x:clamp(outer,font*1.08,width-font*1.08),y:clamp(y-font*.24,font*1.7,height-12),
-      vx:side*18,age:0,life:heavy ? .96 : .69,font,kind,text:'−'+damage,side});
+    const inset = Math.min(width*.49, damage>=100 ? font*1.68+12 : font*1.08);
+    words.push({x:clamp(outer,inset,width-inset),y:clamp(y+font*(special ? .73 : -.24),font*1.7,height-12),
+      vx:side*18,age:0,life:big ? .96 : .69,font,kind,level,special,text:'−'+damage,side});
     if (sparks.length > 180) sparks.splice(0, sparks.length - 180);
     if (rings.length > 12) rings.shift();
     if (words.length > 10) words.shift();
@@ -497,21 +646,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     }
     pen.closePath();
   }
-  function paint(dt, now, charge) {
-    const active=Boolean(charge || trails.length || rings.length || sparks.length || words.length);
+  function paint(dt, now) {
+    const active=Boolean(trails.length || rings.length || sparks.length || words.length);
     if (!active && !canvasDirty) return;
     canvasDirty=active;
     pen.clearRect(0,0,width,height); pen.lineJoin='round'; pen.lineCap='round';
     if (!active) return;
-    if (charge > 0) {
-      const cx=width*.5+spring.x, cy=height*.53+spring.y, r=size*.385;
-      pen.beginPath(); pen.arc(cx,cy,r,0,TAU); pen.strokeStyle='#e2c3ff36'; pen.lineWidth=5; pen.stroke();
-      pen.beginPath(); pen.arc(cx,cy,r,-Math.PI/2,TAU*charge-Math.PI/2);
-      pen.strokeStyle='#35213d'; pen.lineWidth=7; pen.stroke();
-      pen.strokeStyle=charge>=1?'#ffcea2':'#f5d8ff'; pen.lineWidth=3.5; pen.stroke();
-      const a=TAU*charge-Math.PI/2;
-      pen.beginPath(); pen.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,4,0,TAU); pen.fillStyle='#ffedff'; pen.fill();
-    }
     for (const t of trails) {
       const alpha=1-(now-t.at)/125; if (alpha<=0) continue;
       pen.globalAlpha=alpha*.8; pen.beginPath(); pen.moveTo(t.x1,t.y1); pen.lineTo(t.x2,t.y2);
@@ -522,11 +662,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     for (const p of rings) {
       p.age+=dt; const k=Math.min(1,p.age/p.life);
       pen.save(); pen.translate(p.x,p.y); pen.globalAlpha=1-k;
-      if (k<.58) {
+      if (!p.echo && k<.58) {
         starPath(8,p.r*(.33+.52*k),p.r*.14);
         pen.fillStyle='#fff6d1'; pen.fill(); pen.strokeStyle='#452440'; pen.lineWidth=2; pen.stroke();
       }
-      pen.beginPath(); pen.arc(0,0,p.r*(.2+k),0,TAU); pen.strokeStyle='#fff9e2'; pen.lineWidth=1+3*(1-k); pen.stroke(); pen.restore();
+      pen.beginPath(); pen.arc(0,0,p.r*(.2+k),0,TAU); pen.strokeStyle=p.echo || '#fff9e2'; pen.lineWidth=1+3*(1-k); pen.stroke(); pen.restore();
     }
     rings=rings.filter(p=>p.age<p.life);
     for (const p of sparks) {
@@ -544,12 +684,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       pen.save(); pen.globalAlpha=Math.min(1,(1-k)*4); pen.textAlign='center'; pen.textBaseline='middle';
       pen.translate(w.x+w.vx*k,w.y-Math.sin(k*Math.PI/2)*w.font*.94);
       pen.rotate(w.side*.075); const pop=1+.29*Math.sin(Math.min(1,k*4)*Math.PI); pen.scale(pop,pop);
-      pen.font='1000 italic '+w.font+'px system-ui,sans-serif'; pen.lineWidth=heavy?8:6; pen.strokeStyle='#302038';
+      pen.font='1000 italic '+w.font+'px system-ui,sans-serif'; pen.lineWidth=(heavy||w.special)?8:6; pen.strokeStyle='#302038';
       pen.strokeText(w.text,1,3); pen.strokeText(w.text,0,0);
-      pen.fillStyle=heavy?'#ffd1ae':'#f9e6ff'; pen.fillText(w.text,0,0);
-      if (heavy) {
+      pen.fillStyle=w.special?'#ffdf79':heavy?'#ffd1ae':'#f9e6ff'; pen.fillText(w.text,0,0);
+      if (heavy && w.level!==3) {
         pen.font='900 '+Math.round(w.font*.30)+'px system-ui,sans-serif'; pen.lineWidth=4;
-        pen.strokeText('重拳暴击',0,-w.font*.66); pen.fillStyle='#ffe065'; pen.fillText('重拳暴击',0,-w.font*.66);
+        const title=charges[w.level-1].name;
+        pen.strokeText(title,0,-w.font*.66); pen.fillStyle='#ffe065'; pen.fillText(title,0,-w.font*.66);
       }
       pen.restore();
     }
@@ -560,52 +701,66 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const b=$('target').getBoundingClientRect();
     return {x:b.left+b.width/2,y:b.top+b.height/2,rx:b.width/2||1,ry:b.height/2||1};
   }
-  function strike(kind, clientX, clientY, direction) {
+  function strike(kind, clientX, clientY, direction, savedCombo=0, level=0) {
     if (mode!=='play') return;
     const now=performance.now(), b=bounds(), rect=arena.getBoundingClientRect();
     const heavy=kind==='heavy', slap=kind==='slap';
-    combo=now-lastHit<=COMBO_MS ? combo+1 : 1; best=Math.max(best,combo); lastHit=now; hits++;
+    const gap=now-lastHit;
+    combo=1+(savedCombo || (gap<=COMBO_MS ? combo : 0));
+    best=Math.max(best,combo); lastHit=now; hits++;
     if (heavy) heavies++;
-    const base=heavy?random(48,58):slap?random(11,16):random(9,14);
-    const damage=Math.floor(base+Math.min(combo-1,16)*(heavy ? .65 : .38));
+    const milestone=milestones.find(m => m.count===combo);
+    const tempo=combo>1 ? clamp(Math.floor((COMBO_MS-gap)/250),0,3) : 0;
+    const base=heavy ? charges[level-1].damage : baseDamage[kind];
+    const damage=Math.round(base*multiplier(combo))+tempo+(milestone?.bonus ?? 0);
     hp=Math.max(0,hp-damage); total+=damage;
     const dx=clientX-b.x, dy=clientY-b.y;
     const dir=direction || (Math.abs(dx)<12?(hits%2?1:-1):dx<0?1:-1);
     const reach=Math.max(1,Math.hypot(dx/(b.rx*.65),dy/(b.ry*.65)));
     const x=b.x-rect.left+dx/reach, y=b.y-rect.top+dy/reach;
-    const unit=size/320*(motionPref.matches ? .27 : 1);
-    spring.vx=clamp(spring.vx*.28+dir*(heavy?630:slap?435:330)*unit,-800,800);
-    spring.vy=clamp(spring.vy*.20-(heavy?730:370)*unit,-900,400);
+    const finisher=level===3, special=!!milestone || finisher, big=heavy || special;
+    const unit=size/320*(motionPref.matches ? .27 : 1)*(special ? 1.16 : level===2 ? 1.08 : 1);
+    spring.vx=clamp(spring.vx*.28+dir*(big?630:slap?435:330)*unit,-800,800);
+    spring.vy=clamp(spring.vy*.20-(big?730:370)*unit,-900,400);
     spring.x+=dir*3*unit; spring.y-=2*unit; spring.age=0;
-    spring.power=(heavy ? .34 : slap ? .23 : .18)*(motionPref.matches ? .4 : 1); spring.dir=dir;
-    shake=motionPref.matches?1:heavy?13:slap?7:5;
-    freezeUntil=now+(heavy?72:23); if (heavy) { flashAt=now; slowUntil=now+430; }
-    burst(x,y,dir,kind,damage); hud(now,false); smack(kind);
+    spring.power=(special ? .40 : heavy ? .31+level*.015 : slap ? .23 : .18)*(motionPref.matches ? .4 : 1); spring.dir=dir;
+    shake=motionPref.matches ? 1 : special ? 16 : heavy ? 10+level*2 : slap ? 7 : 5;
+    freezeUntil=Math.max(freezeUntil,now+(special ? 96 : heavy ? 55+15*level : 23));
+    if (big) { flashAt=now; slowUntil=Math.max(slowUntil,now+(special ? 570 : 365+65*level)); }
+    if (finisher) {
+      whiteAt=now; screenFlash.classList.add('finish-flash');
+      screenFlash.style.opacity=motionPref.matches ? '.16' : '1';
+    }
+    if (special) showSurge(milestone,finisher,now);
+    burst(x,y,dir,kind,damage,milestone,level); hud(now,false); smack(kind,milestone,level);
     $('flinchFace').setAttribute('transform', !heavy && dir < 0 ? 'translate(1190 0) scale(-1 1)' : 'translate(0 0)');
-    devil.dataset.hit=kind; flinchUntil=now+(heavy?265:slap?158:135);
+    devil.dataset.hit=kind; flinchUntil=now+(big?265:slap?158:135);
     if (hp===0) devil.dataset.ko='';
-    vibrateHit(kind);
+    vibrateHit(kind,milestone,level,now);
     animate($('comboOut'),[{transform:'scale(.91)'},{transform:'scale(1.29) rotate(-4deg)'},{transform:'scale(.98)'},{transform:'scale(1)'}],230);
     animate($(kind),[{transform:'scale(1.25) translateY(-2px)'},{transform:'scale(1)'}],190);
-    if (hp===0) { mode='ko'; showAt=now+(heavy?1120:860); clearGesture(); }
+    if (hp===0) { mode='ko'; showAt=now+(special?1250:heavy?1120:860); clearGesture(); }
   }
 
   // 每次穿过判定椭圆计一掌。圈内大幅折返也可连扇。
   function begin(id,x,y) {
+    const start=performance.now();
+    tickCombo(start);
     pendingPulse=null;
     wakeAudio();
     const r=document.createElement('i'), box=game.getBoundingClientRect();
     r.className='ripple'; r.style.left=(x-box.left)+'px'; r.style.top=(y-box.top)+'px';
     game.append(r); setTimeout(()=>r.remove(),460);
-    gesture={id,x,y,startX:x,startY:y,start:performance.now(),swipe:false,latched:false,raw:false,
+    gesture={id,x,y,tipX:x,tipY:y,startX:x,startY:y,start,savedCombo:combo,swipe:false,latched:false,raw:false,
       travel:0,hit:false,ux:0,uy:0,furthest:0};
   }
   function clearGesture() {
-    const g=gesture; gesture=null; $('charge').hidden=true;
+    const g=gesture; gesture=null; gather.hidden=chargeLabel.hidden=true;
     if (g && typeof g.id==='number' && game.hasPointerCapture(g.id)) game.releasePointerCapture(g.id);
   }
   function sample(x,y) {
     const g=gesture; if (!g || mode!=='play') return;
+    g.tipX=x; g.tipY=y;
     if (!g.swipe && Math.hypot(x-g.startX,y-g.startY)<11) return;
     const dx=x-g.x, dy=y-g.y, len=Math.hypot(dx,dy); if (!len) return;
     g.swipe=true; g.travel+=len;
@@ -632,7 +787,10 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const g=gesture; if (!g) return;
     wakeAudio();
     clearGesture();
-    if (!g.swipe) strike(performance.now()-g.start>=HOLD_MS ? 'heavy' : 'tap',x,y,0);
+    if (!g.swipe) {
+      const level=chargeLevel(performance.now()-g.start);
+      strike(level ? 'heavy' : 'tap',x,y,0,level ? g.savedCombo : 0,level);
+    }
   }
   game.addEventListener('pointerdown',e=>{
     if (mode!=='play'||gesture||e.button!==0||e.target.closest('button, footer')) return;
@@ -669,7 +827,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   window.addEventListener('blur',()=>{ pendingPulse=null; clearGesture(); });
 
   function finish() {
-    mode='end'; camera.style.transform=''; $('flash').style.opacity='0';
+    mode='end'; camera.style.transform=''; screenFlash.style.opacity='0'; surge.hidden=true;
     pen.clearRect(0,0,width,height); canvasDirty=false;
     devil.style.transform='rotate(-4deg) scale(1.03,.97)'; $('fuse').style.transform='scaleX(0)';
     $('rank').textContent=best>=15?'解压大师':best>=8?'连击高手':heavies>=3?'重拳专家':'解压新秀';
@@ -679,6 +837,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   function frame(now) {
     frameId=0;
     const realDt=clamp((now-previous)/1000,0,.034); previous=now;
+    if (!surge.hidden && now>=surgeUntil) surge.hidden=true;
     if (flinchUntil && now>=flinchUntil) { delete devil.dataset.hit; flinchUntil=0; }
     if (mode==='ko' && now>=showAt) { finish(); return; }
     const speed=now<freezeUntil?0:1-.76*clamp((slowUntil-now)/355,0,1);
@@ -686,12 +845,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     s.age+=dt; s.vx+=(-180*s.x-12*s.vx)*dt; s.vy+=(-190*s.y-11*s.vy)*dt;
     s.x=clamp(s.x+s.vx*dt,-width*.19,width*.19); s.y=clamp(s.y+s.vy*dt,-height*.19,height*.13);
     const held=gesture && !gesture.swipe ? now-gesture.start : 0;
-    const q=clamp((held-120)/(HOLD_MS-120),0,1);
-    $('charge').hidden=q===0;
-    if (q>0) {
-      const label=q>=1?'松手！重拳就绪':'按住蓄力…';
-      if ($('charge').textContent!==label) $('charge').textContent=label;
-    }
+    const level=chargeLevel(held), q=clamp((held-120)/(charges[2].ms-120),0,1);
+    paintCharge(held,level);
     const quiet=motionPref.matches, bob=quiet?0:Math.sin(now/450)*size*.008;
     const squash=s.power*Math.exp(-s.age*11)*Math.cos(s.age*29);
     const stretch=1+squash+q*.085, jitter=Math.sin(s.age*100)*s.power*16*Math.exp(-s.age*14);
@@ -701,11 +856,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     $('shadow').style.transform='translateX(-50%) scaleX('+clamp(1+s.y/size*1.6,.6,1.1)+')';
     const since=now-lastHit, amp=shake*Math.exp(-since/72);
     camera.style.transform=amp>.12?'translate('+Math.cos(since*.13)*amp+'px,'+Math.sin(since*.19)*amp*.7+'px)':'';
-    $('flash').style.opacity=String(clamp(1-(now-flashAt)/175,0,1)*(quiet ? .12 : .74));
-    if (mode==='play' && combo && since>COMBO_MS) { combo=0; $('comboOut').textContent='×0'; }
-    $('fuse').style.transform='scaleX('+(combo ? clamp(1-since/COMBO_MS,0,1) : 0)+')';
+    const whiteAge=now-whiteAt, white=whiteAge<325;
+    const flash=white ? clamp((325-whiteAge)/265,0,1) : .74*clamp(1-(now-flashAt)/175,0,1);
+    screenFlash.classList.toggle('finish-flash',white);
+    screenFlash.style.opacity=String(quiet ? flash*.16 : flash);
+    tickCombo(now);
     if (mode==='play' && now-saidAt>5200) speak(false,now);
-    paint(dt,now,q);
+    paint(dt,now);
     if (!document.hidden) frameId=requestAnimationFrame(frame);
   }
   function run() {
@@ -714,7 +871,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   function reset() {
     clearGesture(); hp=HP; total=combo=best=hits=heavies=0; phase=-1; mode='play';
     delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
-    lastHit=flashAt=-1e5; freezeUntil=slowUntil=shake=0; sparks=[]; words=[]; rings=[]; trails=[];
+    lastHit=flashAt=whiteAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
+    screenFlash.classList.remove('finish-flash'); screenFlash.style.opacity='0';
+    surge.hidden=true; sparks=[]; words=[]; rings=[]; trails=[];
     spring={x:0,y:0,vx:0,vy:0,age:1,power:0,dir:1};
     camera.inert=false; camera.style.transform=''; $('end').hidden=true;
     hud(performance.now(),true); resize(); run();
