@@ -73,41 +73,16 @@ h1 span{color:#e5c6ff}
 #devil[data-phase="3"] .arm-l{transform:rotate(12deg) translateY(-8px)}#devil[data-phase="3"] .arm-r{transform:rotate(15deg) translateY(-12px)}
 .blink{transform-origin:center;animation:blink 5.3s infinite}.tail-idle{animation:tailWag 3.3s ease-in-out infinite}
 .lip-smirk{opacity:0;animation:smirk 5.3s ease-in-out infinite}.lip-rest{animation:restMouth 5.3s ease-in-out infinite}
-.orbit-star{transform-origin:0 0}
-.orbit-back .orbit-star{opacity:0}
-#devil[data-phase="4"] .orbit-front .orbit-star{animation:dizzyOrbit 2.35s linear var(--orbit-delay) infinite,dizzyFront 2.35s step-end var(--orbit-delay) infinite}
-#devil[data-phase="4"] .orbit-back .orbit-star{animation:dizzyOrbit 2.35s linear var(--orbit-delay) infinite,dizzyBack 2.35s step-end var(--orbit-delay) infinite}
-@keyframes dizzyFront{0%{opacity:1}50%,100%{opacity:0}}
-@keyframes dizzyBack{0%{opacity:0}50%,100%{opacity:.72}}
+.orbit-rest{display:none}
 @media(prefers-reduced-motion:reduce){
-  #devil .orbit-star{animation:none!important}
-  .orbit-front .orbit-static-back{opacity:0}
-  .orbit-back .orbit-static-back{opacity:.72}
+  .orbit-motion{display:none}
+  .orbit-rest{display:inline}
 }
 #devil[data-phase="3"] .teardrop{animation:teardrop 1.12s ease-in infinite}#devil[data-phase="3"] .second{animation-delay:-.54s}
 @keyframes blink{0%,77%,81%,100%{transform:scaleY(1)}79%{transform:scaleY(.09)}}
 @keyframes tailWag{0%,100%{transform:rotate(0)}45%{transform:rotate(-3deg)}75%{transform:rotate(2deg)}}
 @keyframes smirk{0%,47%,93%,100%{opacity:0}56%,83%{opacity:1}}
 @keyframes restMouth{0%,47%,93%,100%{opacity:1}56%,83%{opacity:0}}
-@keyframes dizzyOrbit{
-  0%{transform:translate(239.00px,39.00px) rotate(20.00deg) scale(1.040)}
-  6.25%{transform:translate(232.91px,45.81px) rotate(18.48deg) scale(1.178)}
-  12.5%{transform:translate(215.57px,52.19px) rotate(14.14deg) scale(1.295)}
-  18.75%{transform:translate(189.61px,57.18px) rotate(7.65deg) scale(1.373)}
-  25%{transform:translate(159.00px,60.00px) rotate(0.00deg) scale(1.400)}
-  31.25%{transform:translate(128.39px,60.24px) rotate(-7.65deg) scale(1.373)}
-  37.5%{transform:translate(102.43px,57.85px) rotate(-14.14deg) scale(1.295)}
-  43.75%{transform:translate(85.09px,53.20px) rotate(-18.48deg) scale(1.178)}
-  50%{transform:translate(79.00px,47.00px) rotate(-20.00deg) scale(1.040)}
-  56.25%{transform:translate(85.09px,40.19px) rotate(-18.48deg) scale(0.902)}
-  62.5%{transform:translate(102.43px,33.81px) rotate(-14.14deg) scale(0.785)}
-  68.75%{transform:translate(128.39px,28.82px) rotate(-7.65deg) scale(0.707)}
-  75%{transform:translate(159.00px,26.00px) rotate(-0.00deg) scale(0.680)}
-  81.25%{transform:translate(189.61px,25.76px) rotate(7.65deg) scale(0.707)}
-  87.5%{transform:translate(215.57px,28.15px) rotate(14.14deg) scale(0.785)}
-  93.75%{transform:translate(232.91px,32.80px) rotate(18.48deg) scale(0.902)}
-  100%{transform:translate(239.00px,39.00px) rotate(20.00deg) scale(1.040)}
-}
 @keyframes teardrop{0%{opacity:0;transform:translateY(-5px)}20%,55%{opacity:1}100%{opacity:0;transform:translateY(40px)}}
 #stage{position:absolute;width:calc(var(--size,280px)*.94);left:50%;top:calc(53% + var(--size,280px)*.356);transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 7px 7px #21102e66);pointer-events:none}
 #shadow{position:absolute;left:50%;top:calc(53% + var(--size,280px)*.293);width:calc(var(--size,280px)*.54);height:calc(var(--size,280px)*.075);border-radius:50%;background:radial-gradient(ellipse,#382044a8,transparent 72%);transform:translateX(-50%)}
@@ -259,11 +234,36 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
             <path id="spiral" d="M0 0C6-9 15-2 11 7C6 18-12 15-16 2C-21-14-5-29 12-24C35-18 38 10 23 26" fill="none" stroke="#613d79" stroke-width="9" stroke-linecap="round"/>
             <path id="dizzyStar" d="m0-6 2.1 3.9 4.4.8-3.1 3.1.5 4.3L0 4.2l-4 1.9.6-4.4-3.1-3.1 4.4-.8Z"/>
           </defs>
-          <g class="dizzy orbit-back" fill="#eabb79" stroke="#795577" stroke-width="1.1">
-            <path d="M79 47a80 17 -3 0 1 160-8" fill="none" stroke="#d7ad86" stroke-width="1.25" opacity=".55"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.14s" transform="translate(233 48) rotate(18) scale(1.17)"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.923s" transform="translate(99 55) rotate(-14) scale(1.25)"/>
-            <use class="orbit-star orbit-static-back" href="#dizzyStar" style="--orbit-delay:-1.706s" transform="translate(146 24) scale(.68)"/>
+          <g class="dizzy orbit-back" fill="#ffe396" stroke="#855471" stroke-width="1.1">
+            <path d="M254 62A95 18 0 0 0 64 62" fill="none" stroke="#ffe5b5" stroke-width="1.15" opacity=".34"/>
+            <g class="orbit-motion" data-star="0" opacity="0">
+              <animate attributeName="opacity" values="0;1;0" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <g class="orbit-motion" data-star="1" opacity="0">
+              <animate attributeName="opacity" values="0;1;0" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <g class="orbit-motion" data-star="2" opacity="0">
+              <animate attributeName="opacity" values="0;1;0" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <use class="orbit-rest" href="#dizzyStar" transform="translate(75 55) scale(.79)" opacity=".55"/>
           </g>
           <g transform="translate(-1 -52) scale(.258)">
             <g id="tailRecoil"><g class="tail-idle">
@@ -356,10 +356,36 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
             </g>
           </g>
           <g class="dizzy orbit-front" fill="#ffe396" stroke="#855471" stroke-width="1.1">
-            <path d="M79 47a80 17 -3 0 0 160-8" fill="none" stroke="#ffe5b5" stroke-width="1.25" opacity=".65"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.14s" transform="translate(233 48) rotate(18) scale(1.17)"/>
-            <use class="orbit-star" href="#dizzyStar" style="--orbit-delay:-.923s" transform="translate(99 55) rotate(-14) scale(1.25)"/>
-            <use class="orbit-star orbit-static-back" href="#dizzyStar" style="--orbit-delay:-1.706s" transform="translate(146 24) scale(.68)"/>
+            <path d="M254 62A95 18 0 0 1 64 62" fill="none" stroke="#ffe5b5" stroke-width="1.15" opacity=".50"/>
+            <g class="orbit-motion" data-star="0" opacity="1">
+              <animate attributeName="opacity" values="1;0;1" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <g class="orbit-motion" data-star="1" opacity="1">
+              <animate attributeName="opacity" values="1;0;1" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-1.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <g class="orbit-motion" data-star="2" opacity="1">
+              <animate attributeName="opacity" values="1;0;1" keyTimes="0;.5;1" calcMode="discrete" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+              <animateMotion path="M254 62A95 18 0 0 1 64 62A95 18 0 0 1 254 62" calcMode="paced" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+              <g>
+                <animateTransform attributeName="transform" type="scale" values="1.04;1.46;1.04;.62;1.04" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values=".82;1;.82;.42;.82" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .44 .67 1;.33 0 .67 .56;.33 .44 .67 1;.33 0 .67 .56" dur="3s" begin="-2.18s" repeatCount="indefinite"/>
+                <use href="#dizzyStar"/>
+              </g>
+            </g>
+            <use class="orbit-rest" href="#dizzyStar" transform="translate(233 73) scale(1.22)"/>
+            <use class="orbit-rest" href="#dizzyStar" transform="translate(110 78) scale(1.40)"/>
           </g>
           <ellipse id="target" cx="160" cy="133" rx="126" ry="132" fill="none"/>
         </svg>
