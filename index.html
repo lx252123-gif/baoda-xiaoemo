@@ -356,6 +356,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const random = (lo, hi) => lo + Math.random() * (hi - lo);
   const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
   const HP = 3400, COMBO_MS = 1000, TAU = Math.PI * 2;
+  const CHARGE_START_MS = 120;
   const baseDamage = {tap:12, slap:14};
   const charges = [
     {ms:650, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
@@ -463,7 +464,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     light.stroke(gesture.arcPath); light.globalAlpha=1;
   }
   function paintCharge(held, level) {
-    const visible = held >= 120;
+    const visible = held >= CHARGE_START_MS;
     gather.hidden = chargeLabel.hidden = !visible;
     if (!visible) return;
     const info = charges[level-1];
@@ -805,8 +806,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }
 
   // 每次穿过判定椭圆计一掌。圈内大幅折返也可连扇。
-  function begin(id,x,y) {
-    const start=performance.now();
+  function inputTime(event) {
+    const now=performance.now(), at=event.timeStamp;
+    return at>0 && at<=now+1 ? Math.min(at,now) : now;
+  }
+  function begin(id,x,y,start=performance.now()) {
     tickCombo(start);
     pendingPulse=null;
     wakeAudio();
@@ -820,9 +824,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const g=gesture; gesture=null; gather.hidden=chargeLabel.hidden=true;
     if (g && typeof g.id==='number' && game.hasPointerCapture(g.id)) game.releasePointerCapture(g.id);
   }
-  function sample(x,y) {
+  function sample(x,y,at) {
     const g=gesture; if (!g || mode!=='play') return;
     g.tipX=x; g.tipY=y;
+    // 蓄力开始后，移动只更新指尖位置。已起手的连扇仍按原规则处理。
+    if (!g.swipe && at-g.start>=CHARGE_START_MS) return;
     if (!g.swipe && Math.hypot(x-g.startX,y-g.startY)<11) return;
     const dx=x-g.x, dy=y-g.y, len=Math.hypot(dx,dy); if (!len) return;
     g.swipe=true; g.travel+=len;
@@ -845,24 +851,24 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if ((ax+vx)**2+(ay+vy)**2>1.13**2) g.latched=false;
     g.x=x; g.y=y;
   }
-  function release(x,y) {
+  function release(x,y,at=performance.now()) {
     const g=gesture; if (!g) return;
     wakeAudio();
     clearGesture();
     if (!g.swipe) {
-      const held=performance.now()-g.start, level=chargeLevel(held);
+      const held=at-g.start, level=chargeLevel(held);
       strike(level ? 'heavy' : 'tap',x,y,0,level ? g.savedCombo : 0,level,held);
     }
   }
   game.addEventListener('pointerdown',e=>{
     if (mode!=='play'||gesture||e.button!==0||e.target.closest('button, footer')) return;
-    e.preventDefault(); begin(e.pointerId,e.clientX,e.clientY);
+    e.preventDefault(); begin(e.pointerId,e.clientX,e.clientY,inputTime(e));
     try { game.setPointerCapture(e.pointerId); } catch {}
   });
   function trace(e) {
     if (gesture?.id!==e.pointerId) return;
-    for (const p of e.getCoalescedEvents?.() || []) sample(p.clientX,p.clientY);
-    sample(e.clientX,e.clientY);
+    for (const p of e.getCoalescedEvents?.() || []) sample(p.clientX,p.clientY,inputTime(p));
+    sample(e.clientX,e.clientY,inputTime(e));
   }
   game.addEventListener('pointerrawupdate',e=>{
     if (gesture?.id===e.pointerId) { gesture.raw=true; trace(e); }
@@ -870,7 +876,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   game.addEventListener('pointermove',e=>{ if (!gesture?.raw) trace(e); });
   game.addEventListener('pointerup',e=>{
     if (gesture?.id!==e.pointerId) return;
-    sample(e.clientX,e.clientY); release(e.clientX,e.clientY);
+    const at=inputTime(e);
+    sample(e.clientX,e.clientY,at); release(e.clientX,e.clientY,at);
   });
   game.addEventListener('pointercancel',e=>{ if (gesture?.id===e.pointerId) clearGesture(); });
   game.addEventListener('lostpointercapture',e=>{
@@ -907,7 +914,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     s.age+=dt; s.vx+=(-180*s.x-12*s.vx)*dt; s.vy+=(-190*s.y-11*s.vy)*dt;
     s.x=clamp(s.x+s.vx*dt,-width*.19,width*.19); s.y=clamp(s.y+s.vy*dt,-height*.19,height*.13);
     const held=gesture && !gesture.swipe ? now-gesture.start : 0;
-    const level=chargeLevel(held), q=clamp((held-120)/(charges[2].ms-120),0,1);
+    const level=chargeLevel(held), q=clamp((held-CHARGE_START_MS)/(charges[2].ms-CHARGE_START_MS),0,1);
     paintCharge(held,level);
     const quiet=motionPref.matches, bob=quiet?0:Math.sin(now/450)*size*.008;
     const squash=s.power*Math.exp(-s.age*11)*Math.cos(s.age*29);
