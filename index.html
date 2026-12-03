@@ -128,6 +128,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
 @media(max-height:430px){header{padding-top:3px}.row{height:30px}.logo{width:24px;height:24px}h1{font-size:21px}.icon{height:30px;width:34px}.hud{margin-top:3px;padding-block:5px}.speech{inset:6% auto auto 3%;max-width:36%}.play-notes{font-size:10px;line-height:1.3}footer{padding-block:2px calc(3px + env(safe-area-inset-bottom))}.ticket{padding:12px}.results{margin:8px 0;padding:4px}.sign{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){.blink,.tail-idle,.lip-smirk,.lip-rest,#devil .stars,#devil .teardrop,.ticket{animation:none!important}.face,.arm,.rest-faces,.hit-face,.ko-face,.icon,#again,.meter b{transition:none}.ripple{animation-duration:.18s}}
 @media(prefers-reduced-motion:reduce){#surge,.surge-caption{animation:none}#surge::before,#surge::after{display:none}}
+#inkFrame{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.ink-hit{animation:inkNegative 250ms linear}
+.ink-hit #inkFrame{animation:inkBurst 250ms ease-out}
+@keyframes inkNegative{0%,34%{filter:grayscale(1) contrast(2.9) invert(1)}35%,86%{filter:grayscale(1) contrast(2.3)}100%{filter:none}}
+@keyframes inkBurst{0%{visibility:visible;opacity:.97;transform:scale(.91)}66%{visibility:visible;opacity:.85}100%{visibility:hidden;opacity:0;transform:scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.ink-hit{animation:none}@keyframes inkBurst{0%,90%{visibility:visible;opacity:.4}100%{visibility:hidden;opacity:0}}}
 </style>
 </head>
 <body>
@@ -152,7 +158,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
         <div class="right"><small>连击</small><strong id="comboOut">×0</strong><div class="fuse"><div id="fuse"></div></div></div>
       </div>
     </header>
-    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇。按住 0.65、1.45、2.6 秒依次进入三档，松手出拳。键盘可用空格出拳或蓄力。">
+    <div id="arena" role="button" tabindex="0" aria-label="暴打小恶魔。点按出拳，来回划过连扇。按住 0.65、1.45、2.6、4 秒依次进入四档，四档可继续蓄力增伤，松手出拳。键盘可用空格出拳或蓄力。">
       <svg class="scenery" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
         <defs><path id="glint" d="M0-8Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-8Z"/></defs>
         <g fill="none" stroke="#ddb4ff" stroke-width="1" opacity=".23"><path d="m22 145 17-24 21 4 13-19m242 275 15 16 27-7"/><circle cx="39" cy="121" r="2"/><circle cx="330" cy="397" r="2.5"/></g>
@@ -322,7 +328,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       <ul class="play-notes">
         <li><span id="tap" aria-hidden="true">·</span>轻点屏幕，出一记轻拳。</li>
         <li><span id="slap" aria-hidden="true">·</span>来回划过小恶魔，每划过一次算一掌。</li>
-        <li><span id="heavy" aria-hidden="true">·</span>长按蓄力后松手，指尖亮金光可放终结技。</li>
+        <li><span id="heavy" aria-hidden="true">·</span>长按松手出拳，4 秒起聚雷，蓄得越久打得越重。</li>
       </ul>
       <small class="tally">本轮伤害 <strong id="total">0</strong></small>
     </footer>
@@ -332,6 +338,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   <div id="surge" hidden>
     <div class="surge-caption" role="status"><small id="critCount"></small><strong id="critTitle"></strong></div>
   </div>
+  <svg id="inkFrame" viewBox="0 0 400 660" preserveAspectRatio="none" aria-hidden="true"><path fill="#090909" stroke="#eee" stroke-width=".55" d="M719.9 357.2L313.4 352.9 719.8 365.0ZM718.0 395.2L359.4 369.5 715.6 417.8ZM705.8 470.8L356.3 390.3 702.9 482.1ZM692.8 515.9L338.3 398.9 689.6 525.2ZM677.1 556.7L398.4 445.4 666.4 579.9ZM648.8 612.6L308.7 418.0 638.9 628.9ZM626.2 647.9L328.2 445.2 615.2 663.1ZM578.7 706.3L315.3 461.6 572.4 712.9ZM545.2 738.9L325.1 496.8 535.3 747.5ZM515.9 763.1L302.9 491.4 503.3 772.4ZM472.0 793.2L261.6 453.6 464.3 797.8ZM433.3 814.7L284.8 528.8 420.2 821.1ZM382.3 837.0L224.3 420.0 367.8 842.2ZM314.1 857.3L242.9 549.2 308.4 858.6ZM266.8 865.7L214.9 484.6 254.7 867.1ZM218.6 869.7L204.1 517.7 211.3 869.9ZM162.4 868.6L180.8 540.9 144.3 867.0ZM116.0 863.2L172.4 491.0 96.0 859.5ZM72.4 854.1L140.2 552.8 48.1 847.3ZM16.3 836.5L133.8 518.5 8.3 833.4ZM-30.7 816.0L131.0 484.6 -39.0 811.8ZM-84.3 785.4L114.5 475.6 -94.8 778.4ZM-129.4 752.4L110.6 452.5 -144.9 739.2ZM-173.6 711.7L91.1 451.3 -182.4 702.4ZM-190.4 693.5L40.0 481.0 -205.2 675.9ZM-226.9 646.9L53.4 445.2 -238.3 629.8ZM-261.3 590.0L87.9 403.3 -271.5 569.3ZM-286.5 533.7L60.0 399.4 -291.3 520.4ZM-292.6 516.5L110.8 376.4 -300.0 492.7ZM-307.6 463.0L97.8 369.7 -311.3 444.9ZM-317.2 404.1L26.3 362.0 -319.1 381.2ZM-320.0 352.0L90.1 348.3 -319.9 339.4ZM-314.7 275.9L81.6 330.4 -312.5 262.2ZM-305.8 229.3L42.1 310.1 -303.7 220.8ZM-297.0 196.9L15.3 290.0 -294.0 187.5ZM-273.1 134.2L139.1 321.2 -269.2 125.8ZM-254.0 96.5L72.8 277.1 -250.4 90.1ZM-223.4 48.1L69.0 255.0 -220.3 43.9ZM-189.2 5.2L133.4 287.3 -176.0 -9.2ZM-143.6 -40.3L57.0 179.5 -131.9 -50.3ZM-124.2 -56.5L147.3 279.3 -107.5 -69.4ZM-53.0 -104.3L168.0 291.5 -48.5 -106.8ZM-31.3 -115.7L107.6 149.2 -13.7 -124.0ZM24.5 -139.5L148.1 201.5 29.5 -141.3ZM59.9 -150.8L154.5 164.5 80.2 -156.0ZM128.4 -165.1L174.1 135.5 139.9 -166.5ZM193.6 -170.0L204.3 125.2 214.0 -169.8ZM225.2 -169.4L209.5 224.9 243.0 -168.2ZM295.7 -161.1L233.5 181.4 302.7 -159.8ZM334.0 -152.4L242.9 203.7 349.5 -148.0ZM369.4 -141.6L234.4 261.8 393.6 -132.6ZM425.4 -118.6L289.0 179.3 444.1 -109.1ZM491.6 -80.6L248.1 282.9 506.0 -70.4ZM529.9 -52.0L256.4 285.4 544.7 -39.3ZM566.8 -18.6L318.0 236.7 577.1 -8.0ZM594.5 11.2L348.7 225.0 599.0 16.5ZM631.2 59.3L258.1 312.1 636.5 67.4ZM664.6 116.4L336.4 284.6 669.9 127.3ZM676.7 142.3L394.4 274.2 686.2 165.7ZM698.2 201.2L383.6 299.2 701.8 213.8ZM709.8 247.4L335.4 328.3 714.3 272.9ZM719.1 319.4L318.3 345.5 719.7 333.0ZM165.1 494.3L166.9 503.9 156.6 514.7 158.7 498.8ZM114.5 364.7L106.0 368.7 97.3 365.6 108.1 362.7ZM76.6 383.0L68.9 388.7 59.4 384.6 69.7 380.2ZM245.2 478.6L251.7 485.8 251.6 506.7 242.7 485.8ZM257.9 312.4L264.3 305.8 284.0 297.8 264.3 311.2ZM316.5 346.5L325.4 343.0 345.1 348.5 322.6 350.4ZM164.6 354.3L155.8 356.5 140.3 356.0 158.5 353.7ZM102.7 350.0L93.8 352.8 80.0 347.6 96.8 346.6ZM244.2 337.4L252.5 333.6 262.5 333.6 250.4 337.4ZM193.2 388.2L192.9 397.3 188.4 408.5 190.7 393.9ZM103.2 338.7L94.0 340.4 79.1 333.4 97.7 334.6ZM166.6 485.6L168.3 495.2 157.9 507.7 160.6 490.2ZM208.9 472.3L213.0 481.0 207.7 496.4 205.1 478.5ZM114.1 376.6L106.3 381.7 99.7 378.8 107.4 375.3ZM71.3 323.5L61.8 325.3 44.6 314.7 66.4 317.9ZM137.6 324.2L128.6 322.6 123.8 316.7 133.0 319.6ZM218.0 382.0L223.4 389.2 224.2 395.1 219.7 387.9ZM225.8 256.2L225.5 246.9 234.5 233.8 230.7 251.4ZM213.8 411.4L217.5 419.8 216.1 429.4 212.8 417.8ZM180.9 460.5L182.5 469.8 175.7 475.7 176.1 465.7ZM194.5 249.9L191.2 241.1 195.7 226.4 197.7 243.8ZM128.0 225.3L120.1 219.6 124.0 212.0 129.4 217.7ZM130.3 302.5L121.5 299.4 119.6 292.9 127.0 296.7ZM143.9 382.3L137.1 388.4 119.5 394.2 137.6 383.2ZM127.8 343.4L118.7 344.7 101.0 339.0 122.1 340.3ZM199.9 296.8L198.2 287.8 201.4 270.6 201.8 290.8ZM258.9 235.8L259.9 226.2 268.5 223.4 265.6 232.6ZM252.3 335.8L260.5 331.9 277.7 330.6 258.6 336.1ZM200.6 268.5L198.3 259.6 202.8 247.6 203.6 262.6ZM341.6 393.3L351.3 392.0 365.9 404.4 345.7 399.9ZM299.1 254.1L302.9 245.1 318.0 240.2 306.7 253.4ZM83.5 272.0L73.9 270.3 70.8 259.7 81.2 264.7ZM273.1 457.1L281.2 462.5 279.5 471.6 272.8 464.6ZM273.8 298.3L279.6 291.0 290.2 289.4 280.5 297.4ZM185.4 442.9L186.6 452.2 178.4 471.3 181.2 448.3Z"/></svg>
   <div id="end" role="dialog" aria-modal="true" aria-labelledby="rank" hidden>
     <div class="ticket glass"><div class="result-head"><b class="ko">K.O.</b><div><small>本轮评级</small><h2 id="rank">解压大师</h2></div></div>
       <dl class="results"><div><dt>总伤害</dt><dd class="mono" id="finalDamage"></dd></div><div><dt>最高连击</dt><dd class="mono" id="finalCombo"></dd></div></dl>
@@ -353,12 +360,17 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const charges = [
     {ms:650, damage:32, name:'蓄力重拳', ready:'一档', pulse:[32,16,18]},
     {ms:1450, damage:48, name:'震荡重拳', ready:'二档', pulse:[40,18,26]},
-    {ms:2600, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]}
+    {ms:2600, damage:72, name:'终结一拳', ready:'三档', pulse:[54,24,38]},
+    {ms:4000, damage:160, name:'雷霆破界', ready:'四档', pulse:[175,35,110,28,190]}
   ];
   function chargeLevel(ms) {
     let level = 0;
     for (const charge of charges) { if (ms < charge.ms) break; level++; }
     return level;
+  }
+  function heavyDamage(level, held) {
+    const charge=charges[level-1];
+    return charge.damage + (level===4 ? Math.floor(Math.max(0,held-charge.ms)*.085) : 0);
   }
   const milestones = [
     {count:30, bonus:240, title:'大暴击', note:659.25, pulse:[62,20,40,18,48]},
@@ -389,7 +401,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   }));
   const focusColors = [
     ['#c4a2ff','#edddff'], ['#bc8dff','#f6e2ff'],
-    ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6']
+    ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6'], ['#89dcff','#efffff']
   ];
   // 各档辉光只画一次，动画里复用小贴图。
   const glowDots = focusColors.map(([color]) => {
@@ -427,30 +439,62 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     for (const [stop,color] of [[0,'#fff'],[.15,'#fff9d9'],[.35,'#ffe295e8'],[.62,'#ffc26a80'],[1,'#ffae4900']])
       focusGlow.addColorStop(stop,color);
   }
+  function paintArcs(seconds, power, quiet) {
+    const tick=quiet ? 0 : Math.floor(seconds*(11+2*power));
+    if (gesture.arcTick!==tick) {
+      gesture.arcTick=tick;
+      const path=new Path2D(), count=quiet ? 2 : Math.floor(3+6*power);
+      for (let i=0;i<count;i++) {
+        const angle=TAU*(i+Math.random())/count, dx=Math.cos(angle), dy=Math.sin(angle);
+        const radius=random(48,95+52*power);
+        path.moveTo(8*dx,8*dy);
+        for (let j=1;j<=6;j++) {
+          const r=radius*j/6, bend=random(-12,12);
+          const x=dx*r-dy*bend,y=dy*r+dx*bend;
+          path.lineTo(x,y);
+          if (j===4) { path.lineTo(x+dx*10-dy*14,y+dy*10+dx*14); path.moveTo(x,y); }
+        }
+      }
+      gesture.arcPath=path;
+    }
+    light.globalAlpha=.40+.45*power; light.strokeStyle='#7aaaff'; light.lineWidth=3+2*power;
+    light.stroke(gesture.arcPath);
+    light.globalAlpha=.75+.25*power; light.strokeStyle='#efffff'; light.lineWidth=1.1;
+    light.stroke(gesture.arcPath); light.globalAlpha=1;
+  }
   function paintCharge(held, level) {
     const visible = held >= 120;
     gather.hidden = chargeLabel.hidden = !visible;
     if (!visible) return;
     const info = charges[level-1];
-    const label = info ? info.ready + ' · ' + info.name : '蓄力中…';
+    const label = level===4 ? '四档 · 基础伤害 '+heavyDamage(level,held) : info ? info.ready + ' · ' + info.name : '蓄力中…';
     if (chargeLabel.textContent !== label) chargeLabel.textContent = label;
     const box = game.getBoundingClientRect();
     const x = gesture.tipX-box.left, y = gesture.tipY-box.top;
     gather.style.transform = 'translate('+(x-focusRadius)+'px,'+(y-focusRadius)+'px)';
     light.clearRect(-focusRadius,-focusRadius,focusRadius*2,focusRadius*2);
     const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
-    const palette = focusColors[level], reach = 116+level*50;
+    const extra = Math.max(0,(held-charges[3].ms)/1000), power=extra/(extra+4);
+    const palette = focusColors[level], reach = 116+Math.min(3,level)*50;
+    // 累积相位让粒子持续加速，长蓄力时粒子数保持固定。
+    const travel=quiet ? 0 : level===4
+      ? 4*1.39+extra*1.52+.55*((extra+1)*Math.log1p(extra)-extra)
+      : seconds*(1+level*.13);
+    if (level===4 && typeof navigator.vibrate==='function' && held>=gesture.nextHum) {
+      playPulse([Math.round(9+6*power)]);
+      gesture.nextHum=held+310-85*power;
+    }
     const count = Math.min(motes.length, quiet ? 6+level*2 : 12+level*10);
     light.lineCap = 'round';
     light.globalCompositeOperation = 'lighter';
-    if (level===3) {
+    if (level>=3) {
       light.save();
       const breathe = 1+.085*Math.sin(seconds*4.8);
       light.scale(breathe,breathe); light.fillStyle = focusGlow;
       light.fillRect(-53,-53,106,106); light.restore();
     }
     for (let i=0;i<count;i++) {
-      const m=motes[i], u=(m.offset+seconds*m.speed*(1+level*.13))%1;
+      const m=motes[i], u=(m.offset+travel*m.speed)%1;
       const back=Math.max(0,u-.055-level*.009), turn=.65+level*.15;
       const angle=m.angle+turn*u, r=reach*m.reach*(1-u)**1.16;
       const tailAngle=m.angle+turn*back, tailR=reach*m.reach*(1-back)**1.16;
@@ -463,9 +507,10 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       const radius=4+m.width+level*1.4;
       light.drawImage(glowDots[level],px-radius,py-radius,2*radius,2*radius);
     }
+    if (level===4) paintArcs(seconds,power,quiet);
     light.globalCompositeOperation = 'source-over';
     light.globalAlpha=1; light.fillStyle=palette[1];
-    const ray=level===3?24:2+level*2;
+    const ray=level>=3?24:2+level*2;
     light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
     light.quadraticCurveTo(2,2,0,ray); light.quadraticCurveTo(-2,2,-ray,0);
     light.quadraticCurveTo(-2,-2,0,-ray); light.fill();
@@ -496,12 +541,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (mode === 'play' && combo && remaining < 0) { combo = 0; comboHud(); }
     $('fuse').style.transform = 'scaleX(' + (combo ? clamp(remaining / COMBO_MS,0,1) : 0) + ')';
   }
-  function showSurge(milestone, finisher, now) {
+  function showSurge(milestone, level, now) {
     if (!surge.hidden) { surge.hidden = true; void surge.offsetWidth; }
     surge.dataset.count = milestone ? milestone.count : 'finish';
-    const caption = milestone ? milestone.count + ' 连击 · 额外 +' + milestone.bonus : '三档蓄力';
-    $('critCount').textContent = finisher && milestone ? '终结一拳 · ' + caption : caption;
-    $('critTitle').textContent = milestone ? milestone.title : charges[2].name;
+    const caption = milestone ? milestone.count + ' 连击 · 额外 +' + milestone.bonus : charges[level-1].ready+'蓄力';
+    $('critCount').textContent = level>=3 && milestone ? charges[level-1].name+' · '+caption : caption;
+    $('critTitle').textContent = milestone ? milestone.title : charges[level-1].name;
     surge.hidden = false; surgeUntil = now + 860;
   }
   function hud(now, fresh) {
@@ -570,7 +615,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       noiseHit('bandpass', 1650*pitch, heavy ? 340 : 880, t, heavy ? .17 : .095, heavy ? .95 : .75);
       if (heavy) tone('sine', 91, 40, t+.085, .17+level*.05, .6);
       if (level >= 2) noiseHit('lowpass', 2300, 320, t+.10, .15, .58);
-      if (level === 3) tone('triangle', 540, 90, t+.14, .27, .24);
+      if (level >= 3) tone('triangle', 540, 90, t+.14, .27, .24);
     }
     if (milestone) {
       tone('sine', 116, 36, t + .025, .36, .74);
@@ -588,8 +633,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const lift = Math.min(4, 2*Math.floor(combo/10));
     let pulse = [(kind === 'slap' ? 28 : 20) + lift];
     if (level) pulse = charges[level-1].pulse;
-    if (milestone) pulse = milestone.pulse;
-    if (milestone || level===3) strongPulseUntil = now + pulse[0];
+    if (milestone && level!==4) pulse = milestone.pulse;
+    if (milestone || level>=3) strongPulseUntil = now + pulse[0];
     if (hp===0) pulse = [...pulse, 32, ...koPulse];
     // 连打时新指令会替换旧震动，保住暴击的第一段长震。
     if (!milestone && !level && hp > 0 && now < strongPulseUntil) {
@@ -630,7 +675,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
 
   const colors = ['#fff1fe','#ffadd5','#d19dff','#ffdc9f','#a4d8ff'];
   function burst(x, y, dir, kind, damage, milestone, level) {
-    const special = !!milestone || level===3, big = level>0 || special;
+    const special = !!milestone || level>=3, big = level>0 || special;
     const reduced = motionPref.matches, unit = size / 320;
     const count = reduced ? 4 : special ? 56 : level ? 24+level*10 : kind === 'slap' ? 17 : 12;
     for (let i = 0; i < count; i++) {
@@ -699,10 +744,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       pen.save(); pen.globalAlpha=Math.min(1,(1-k)*4); pen.textAlign='center'; pen.textBaseline='middle';
       pen.translate(w.x+w.vx*k,w.y-Math.sin(k*Math.PI/2)*w.font*.94);
       pen.rotate(w.side*.075); const pop=1+.29*Math.sin(Math.min(1,k*4)*Math.PI); pen.scale(pop,pop);
-      pen.font='1000 italic '+w.font+'px system-ui,sans-serif'; pen.lineWidth=(heavy||w.special)?8:6; pen.strokeStyle='#302038';
+      pen.font='1000 italic '+w.font+'px system-ui,sans-serif';
+      if(w.level===4){const fit=Math.min(1,width*.62/pen.measureText(w.text).width);pen.scale(fit,fit);} pen.lineWidth=(heavy||w.special)?8:6; pen.strokeStyle='#302038';
       pen.strokeText(w.text,1,3); pen.strokeText(w.text,0,0);
       pen.fillStyle=w.special?'#ffdf79':heavy?'#ffd1ae':'#f9e6ff'; pen.fillText(w.text,0,0);
-      if (heavy && w.level!==3) {
+      if (heavy && w.level<3) {
         pen.font='900 '+Math.round(w.font*.30)+'px system-ui,sans-serif'; pen.lineWidth=4;
         const title=charges[w.level-1].name;
         pen.strokeText(title,0,-w.font*.66); pen.fillStyle='#ffe065'; pen.fillText(title,0,-w.font*.66);
@@ -716,7 +762,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const b=$('target').getBoundingClientRect();
     return {x:b.left+b.width/2,y:b.top+b.height/2,rx:b.width/2||1,ry:b.height/2||1};
   }
-  function strike(kind, clientX, clientY, direction, savedCombo=0, level=0) {
+  function strike(kind, clientX, clientY, direction, savedCombo=0, level=0, held=0) {
     if (mode!=='play') return;
     const now=performance.now(), b=bounds(), rect=arena.getBoundingClientRect();
     const heavy=kind==='heavy', slap=kind==='slap';
@@ -726,14 +772,14 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     if (heavy) heavies++;
     const milestone=milestones.find(m => m.count===combo);
     const tempo=combo>1 ? clamp(Math.floor((COMBO_MS-gap)/250),0,3) : 0;
-    const base=heavy ? charges[level-1].damage : baseDamage[kind];
+    const base=heavy ? heavyDamage(level,held) : baseDamage[kind];
     const damage=Math.round(base*multiplier(combo))+tempo+(milestone?.bonus ?? 0);
     hp=Math.max(0,hp-damage); total+=damage;
     const dx=clientX-b.x, dy=clientY-b.y;
     const dir=direction || (Math.abs(dx)<12?(hits%2?1:-1):dx<0?1:-1);
     const reach=Math.max(1,Math.hypot(dx/(b.rx*.65),dy/(b.ry*.65)));
     const x=b.x-rect.left+dx/reach, y=b.y-rect.top+dy/reach;
-    const finisher=level===3, special=!!milestone || finisher, big=heavy || special;
+    const finisher=level>=3, special=!!milestone || finisher, big=heavy || special;
     const unit=size/320*(motionPref.matches ? .27 : 1)*(special ? 1.16 : level===2 ? 1.08 : 1);
     spring.vx=clamp(spring.vx*.28+dir*(big?630:slap?435:330)*unit,-800,800);
     spring.vy=clamp(spring.vy*.20-(big?730:370)*unit,-900,400);
@@ -743,11 +789,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     freezeUntil=Math.max(freezeUntil,now+(special ? 96 : heavy ? 55+15*level : 23));
     if (big) { flashAt=finisher ? -1e5 : now; slowUntil=Math.max(slowUntil,now+(special ? 570 : 365+65*level)); }
     if (finisher) {
-      game.classList.remove('finishing');
+      game.classList.remove('finishing','ink-hit');
       void game.offsetWidth;
-      game.classList.add('finishing');
+      game.classList.add(level===4?'ink-hit':'finishing');
     }
-    if (special) showSurge(milestone,finisher,now);
+    if (special) showSurge(milestone,level,now);
     vibrateHit(kind,milestone,level,now);
     burst(x,y,dir,kind,damage,milestone,level); hud(now,false); smack(kind,milestone,level);
     $('flinchFace').setAttribute('transform', !heavy && dir < 0 ? 'translate(1190 0) scale(-1 1)' : 'translate(0 0)');
@@ -767,7 +813,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const r=document.createElement('i'), box=game.getBoundingClientRect();
     r.className='ripple'; r.style.left=(x-box.left)+'px'; r.style.top=(y-box.top)+'px';
     game.append(r); setTimeout(()=>r.remove(),460);
-    gesture={id,x,y,tipX:x,tipY:y,startX:x,startY:y,start,savedCombo:combo,swipe:false,latched:false,raw:false,
+    gesture={id,x,y,tipX:x,tipY:y,startX:x,startY:y,start,nextHum:0,savedCombo:combo,swipe:false,latched:false,raw:false,
       travel:0,hit:false,ux:0,uy:0,furthest:0};
   }
   function clearGesture() {
@@ -804,8 +850,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     wakeAudio();
     clearGesture();
     if (!g.swipe) {
-      const level=chargeLevel(performance.now()-g.start);
-      strike(level ? 'heavy' : 'tap',x,y,0,level ? g.savedCombo : 0,level);
+      const held=performance.now()-g.start, level=chargeLevel(held);
+      strike(level ? 'heavy' : 'tap',x,y,0,level ? g.savedCombo : 0,level,held);
     }
   }
   game.addEventListener('pointerdown',e=>{
@@ -888,7 +934,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     clearGesture(); hp=HP; total=combo=best=hits=heavies=0; phase=-1; mode='play';
     delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
     lastHit=flashAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
-    game.classList.remove('finishing'); screenFlash.style.opacity='0';
+    game.classList.remove('finishing','ink-hit'); screenFlash.style.opacity='0';
     surge.hidden=true; sparks=[]; words=[]; rings=[]; trails=[];
     spring={x:0,y:0,vx:0,vy:0,age:1,power:0,dir:1};
     camera.inert=false; camera.style.transform=''; $('end').hidden=true;
