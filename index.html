@@ -755,6 +755,66 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   // 一层低鼓、一层噪声，再叠随连击升高的音头。
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   let audio, master, noise, audible = true;
+  // 蓄力声沿用打击声的总线；低层三角波和较轻的五度泛音共用脉冲包络。
+  let chargeSound = null;
+  function createChargeSound(pitch, rate) {
+    const hum = audio.createOscillator(), overtone = audio.createOscillator();
+    const pulse = audio.createOscillator(), depth = audio.createGain();
+    const overtoneGain = audio.createGain(), mix = audio.createGain(), volume = audio.createGain();
+    hum.type = 'triangle';
+    hum.frequency.value = pitch;
+    overtone.frequency.value = pitch * 1.5;
+    pulse.frequency.value = rate;
+    depth.gain.value = .33;
+    mix.gain.value = .65;
+    overtoneGain.gain.value = .42;
+    volume.gain.value = 0;
+    hum.connect(mix);
+    overtone.connect(overtoneGain); overtoneGain.connect(mix);
+    pulse.connect(depth); depth.connect(mix.gain);
+    mix.connect(volume); volume.connect(master);
+    const now = audio.currentTime;
+    volume.gain.setTargetAtTime(.15, now, .025);
+    hum.start(now); overtone.start(now); pulse.start(now);
+    hum.onended = () => {
+      for (const node of [hum, overtone, pulse, depth, overtoneGain, mix, volume]) node.disconnect();
+    };
+    return {hum, overtone, pulse, volume};
+  }
+
+  function stopChargeSound() {
+    if (!chargeSound) return;
+    const {hum, overtone, pulse, volume} = chargeSound;
+    chargeSound = null;
+    const now = audio.currentTime;
+    volume.gain.setTargetAtTime(0, now, .0015);
+    if (audio.state !== 'running') volume.disconnect();
+    for (const osc of [hum, overtone, pulse]) osc.stop(now + .009);
+  }
+
+  function updateChargeSound(held, level) {
+    if (held < CHARGE_START_MS || !audible || !master || audio.state !== 'running') {
+      stopChargeSound();
+      return;
+    }
+    const start = level ? charges[level - 1].ms : CHARGE_START_MS;
+    const elapsed = held - start;
+    const fraction = level < charges.length
+      ? elapsed / (charges[level].ms - start)
+      : elapsed / (elapsed + 3200);
+    const intensity = level + fraction;
+    const pitch = 95 * 2 ** (.38 * intensity);
+    const rate = 2.3 + intensity * 2.7;
+    if (!chargeSound) {
+      chargeSound = createChargeSound(pitch, rate);
+      return;
+    }
+    const now = audio.currentTime;
+    chargeSound.hum.frequency.setTargetAtTime(pitch, now, .035);
+    chargeSound.overtone.frequency.setTargetAtTime(pitch * 1.5, now, .035);
+    chargeSound.pulse.frequency.setTargetAtTime(rate, now, .035);
+  }
+
   function wakeAudio() {
     if (!audible || !AudioEngine) return;
     try {
@@ -849,6 +909,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   $('sound').hidden = !AudioEngine;
   $('sound').onclick = () => {
     audible = !audible; if (audible) wakeAudio();
+    if (!audible) stopChargeSound();
     if (master) master.gain.setTargetAtTime(audible ? .55 : 0, audio.currentTime, .008);
     $('sound').setAttribute('aria-pressed', String(audible));
   };
@@ -1017,6 +1078,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       travel:0,hit:false,ux:0,uy:0,furthest:0};
   }
   function clearGesture() {
+    stopChargeSound();
     const g=gesture; gesture=null; gather.hidden=chargeLabel.hidden=true;
     if (g && typeof g.id==='number' && game.hasPointerCapture(g.id)) game.releasePointerCapture(g.id);
   }
@@ -1115,6 +1177,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     s.x=clamp(s.x+s.vx*dt,-width*.19,width*.19); s.y=clamp(s.y+s.vy*dt,-height*.19,height*.13);
     const held=gesture && !gesture.swipe ? now-gesture.start : 0;
     const level=chargeLevel(held), q=clamp((held-CHARGE_START_MS)/(charges[2].ms-CHARGE_START_MS),0,1);
+    updateChargeSound(held, level);
     paintCharge(held,level);
     const quiet=motionPref.matches, bob=quiet?0:Math.sin(now/450)*size*.008;
     const squash=s.power*Math.exp(-s.age*11)*Math.cos(s.age*29);
