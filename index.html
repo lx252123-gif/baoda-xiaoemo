@@ -380,7 +380,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
   let flinchUntil = 0, posing = false;
   const gather = $('gather'), light = gather.getContext('2d'), chargeLabel = $('charge');
-  const focusRadius = 136;
+  const focusRadius = 235;
   gather.style.width = gather.style.height = focusRadius*2 + 'px';
   const motes = Array.from({length:42}, (_, i) => ({
     angle:i*2.39996, offset:Math.random(), speed:random(.74,1.32), reach:random(.62,1), width:random(1,2.3)
@@ -427,9 +427,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     gather.style.transform = 'translate('+(x-focusRadius)+'px,'+(y-focusRadius)+'px)';
     light.clearRect(-focusRadius,-focusRadius,focusRadius*2,focusRadius*2);
     const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
-    const palette = focusColors[level], reach = 55+level*22;
-    const count = quiet ? 6+level*2 : 9+level*11;
+    const palette = focusColors[level], reach = 100+level*44;
+    const count = quiet ? 6+level*2 : 13+level*13;
     light.lineCap = 'round';
+    light.globalCompositeOperation = 'lighter';
+    light.shadowColor = palette[1]; light.shadowBlur = 14+level*7;
     if (level===3) {
       light.save();
       const breathe = 1+.085*Math.sin(seconds*4.8);
@@ -446,8 +448,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       light.strokeStyle=palette[i%2]; light.lineWidth=m.width+.22*level;
       light.beginPath(); light.moveTo(Math.cos(tailAngle)*tailR,Math.sin(tailAngle)*tailR);
       light.lineTo(px,py); light.stroke();
-      light.fillStyle=palette[1]; light.fillRect(px-1,py-1,2,2);
+      light.fillStyle='#ffffff'; light.beginPath(); light.arc(px,py,1.9+level*.55,0,6.2832); light.fill();
     }
+    light.shadowBlur = 0; light.globalCompositeOperation = 'source-over';
     light.globalAlpha=1; light.fillStyle=palette[1];
     const ray=level===3?24:2+level*2;
     light.beginPath(); light.moveTo(0,-ray); light.quadraticCurveTo(2,-2,ray,0);
@@ -852,10 +855,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const stretch=1+squash+q*.085, jitter=Math.sin(s.age*100)*s.power*16*Math.exp(-s.age*14);
     poseParts(squash,s.dir,q);
     const tilt=clamp(s.x/size*110,-15,15)+s.dir*squash*18;
-    devil.style.transform='translate('+(s.x+jitter)+'px,'+(s.y+bob+q*4)+'px) rotate('+tilt+'deg) scale('+stretch+','+(1/stretch)+')';
+    const chargeShakeX = quiet?0:Math.sin(now*.11)*q*q*3.2, chargeShakeY = quiet?0:Math.cos(now*.147)*q*q*2.4;
+    devil.style.transform='translate('+(s.x+jitter+chargeShakeX)+'px,'+(s.y+bob+q*4+chargeShakeY)+'px) rotate('+tilt+'deg) scale('+stretch+','+(1/stretch)+')';
     $('shadow').style.transform='translateX(-50%) scaleX('+clamp(1+s.y/size*1.6,.6,1.1)+')';
     const since=now-lastHit, amp=shake*Math.exp(-since/72);
-    camera.style.transform=amp>.12?'translate('+Math.cos(since*.13)*amp+'px,'+Math.sin(since*.19)*amp*.7+'px)':'';
+    const cAmp=quiet?0:q*q*7;
+    camera.style.transform=(amp>.12||cAmp>.05)?'translate('+(Math.cos(since*.13)*amp+Math.sin(now*.09)*cAmp)+'px,'+(Math.sin(since*.19)*amp*.7+Math.cos(now*.13)*cAmp*.75)+'px)':'';
     const whiteAge=now-whiteAt, white=whiteAge<325;
     const flash=white ? clamp((325-whiteAge)/265,0,1) : .74*clamp(1-(now-flashAt)/175,0,1);
     screenFlash.classList.toggle('finish-flash',white);
