@@ -87,7 +87,9 @@ h1 span{color:#e5c6ff}
 #charge{position:absolute;z-index:4;left:50%;bottom:3%;transform:translateX(-50%);color:#fff0ce;background:#382044eb;border:1px solid #f3cdffa8;box-shadow:0 0 15px #dca7ff38;border-radius:20px;padding:5px 14px;font-size:13px;white-space:nowrap}
 #gather{position:absolute;z-index:4;left:0;top:0;pointer-events:none;will-change:transform}
 #flash{z-index:6;background:radial-gradient(ellipse,#fff8ff,#ffe6f8 65%,#e3c9ff);opacity:0}
-#flash.finish-flash{z-index:7;background:#fff}
+#game.finishing::after{content:"";position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none;animation:finishWhite .325s linear}
+@keyframes finishWhite{0%,18%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){@keyframes finishWhite{0%,18%{opacity:.16}100%{opacity:0}}}
 #surge{--flare:#ffd789;--glow:#c882ff;position:absolute;z-index:6;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,transparent 43%,#c176de36 77%,#e9a36263);animation:surgeFade .86s ease-out both}
 #surge[data-count="50"]{--flare:#fff0a7;--glow:#ff85c4;background:radial-gradient(ellipse at 50% 53%,transparent 38%,#f8af5b38 72%,#ff72b778)}
 #surge[data-count="finish"]{--flare:#fff3c4;--glow:#ffcb74;background:radial-gradient(ellipse at 50% 53%,transparent 35%,#ffb14729 72%,#ffd18c7d)}
@@ -374,13 +376,13 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   ];
   let hp, total, combo, best, phase, quote, saidAt, lastHit, mode, showAt, hits, heavies;
   let width, height, size, gesture = null, frameId = 0, previous = 0;
-  let freezeUntil = 0, slowUntil = 0, surgeUntil = 0, flashAt = -1e5, whiteAt = -1e5, shake = 0;
+  let freezeUntil = 0, slowUntil = 0, surgeUntil = 0, flashAt = -1e5, shake = 0;
   let spring, canvasDirty = false, sparks = [], rings = [], words = [], trails = [];
 
   const head = $('headRecoil'), feet = $('feetRecoil'), tail = $('tailRecoil');
   let flinchUntil = 0, posing = false;
   const gather = $('gather'), light = gather.getContext('2d'), chargeLabel = $('charge');
-  const focusRadius = 235;
+  const focusRadius = 274;
   gather.style.width = gather.style.height = focusRadius*2 + 'px';
   const motes = Array.from({length:42}, (_, i) => ({
     angle:i*2.39996, offset:Math.random(), speed:random(.74,1.32), reach:random(.62,1), width:random(1,2.3)
@@ -389,6 +391,15 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     ['#c4a2ff','#edddff'], ['#bc8dff','#f6e2ff'],
     ['#ffacba','#ffe6b2'], ['#ffda83','#fff9e6']
   ];
+  // 各档辉光只画一次，动画里复用小贴图。
+  const glowDots = focusColors.map(([color]) => {
+    const dot=document.createElement('canvas'); dot.width=dot.height=32;
+    const ctx=dot.getContext('2d'), g=ctx.createRadialGradient(16,16,0,16,16,16);
+    g.addColorStop(0,'#fff'); g.addColorStop(.14,'#fff');
+    g.addColorStop(.32,color+'e6'); g.addColorStop(.62,color+'60'); g.addColorStop(1,color+'00');
+    ctx.fillStyle=g; ctx.fillRect(0,0,32,32);
+    return dot;
+  });
   let focusGlow;
 
   function poseParts(wave, direction, charge) {
@@ -409,8 +420,9 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gather.width = gather.height = Math.round(2*focusRadius*dpr);
-    light.setTransform(dpr,0,0,dpr,gather.width/2,gather.height/2);
+    const glowDpr = Math.min(1.25,dpr);
+    gather.width = gather.height = Math.round(2*focusRadius*glowDpr);
+    light.setTransform(glowDpr,0,0,glowDpr,gather.width/2,gather.height/2);
     focusGlow = light.createRadialGradient(0,0,0,0,0,53);
     for (const [stop,color] of [[0,'#fff'],[.15,'#fff9d9'],[.35,'#ffe295e8'],[.62,'#ffc26a80'],[1,'#ffae4900']])
       focusGlow.addColorStop(stop,color);
@@ -427,8 +439,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     gather.style.transform = 'translate('+(x-focusRadius)+'px,'+(y-focusRadius)+'px)';
     light.clearRect(-focusRadius,-focusRadius,focusRadius*2,focusRadius*2);
     const quiet = motionPref.matches, seconds = quiet ? 0 : held/1000;
-    const palette = focusColors[level], reach = 100+level*44;
-    const count = quiet ? 6+level*2 : 13+level*13;
+    const palette = focusColors[level], reach = 116+level*50;
+    const count = Math.min(motes.length, quiet ? 6+level*2 : 12+level*10);
     light.lineCap = 'round';
     light.globalCompositeOperation = 'lighter';
     if (level===3) {
@@ -445,13 +457,11 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       const px=Math.cos(angle)*r, py=Math.sin(angle)*r;
       light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
       const tx=Math.cos(tailAngle)*tailR, ty=Math.sin(tailAngle)*tailR;
-      light.strokeStyle=palette[0]; light.lineWidth=(m.width+.22*level)*3.4; light.globalAlpha*=.32;
-      light.beginPath(); light.moveTo(tx,ty); light.lineTo(px,py); light.stroke();
-      light.globalAlpha=Math.min(1,held/260)*Math.sin(Math.PI*u)**.55;
       light.strokeStyle=palette[i%2]; light.lineWidth=m.width+.22*level;
       light.beginPath(); light.moveTo(tx,ty);
       light.lineTo(px,py); light.stroke();
-      light.fillStyle='#ffffff'; light.beginPath(); light.arc(px,py,1.9+level*.55,0,6.2832); light.fill();
+      const radius=4+m.width+level*1.4;
+      light.drawImage(glowDots[level],px-radius,py-radius,2*radius,2*radius);
     }
     light.globalCompositeOperation = 'source-over';
     light.globalAlpha=1; light.fillStyle=palette[1];
@@ -571,12 +581,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   const koPulse = [52,28,96];
   let pendingPulse = null, strongPulseUntil = 0;
   function playPulse(pulse) {
-    try { return navigator.vibrate(pulse); } catch { return false; }
+    try { return navigator.vibrate(pulse.length===1 ? pulse[0] : pulse); } catch { return false; }
   }
   function vibrateHit(kind, milestone, level, now) {
     if (typeof navigator.vibrate !== 'function') return;
     const lift = Math.min(4, 2*Math.floor(combo/10));
-    let pulse = [(kind === 'slap' ? 23 : 17) + lift];
+    let pulse = [(kind === 'slap' ? 28 : 20) + lift];
     if (level) pulse = charges[level-1].pulse;
     if (milestone) pulse = milestone.pulse;
     if (milestone || level===3) strongPulseUntil = now + pulse[0];
@@ -586,21 +596,20 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
       const [first, ...rest] = pulse;
       pulse = [Math.max(first, Math.ceil(strongPulseUntil-now)), ...rest];
     }
-    const sent = playPulse(pulse);
-    if (!sent && kind === 'slap' && gesture && navigator.userActivation?.hasBeenActive === false) {
-      const priority = hp === 0 ? Infinity : (milestone?.count ?? 0);
-      if (!pendingPulse || priority >= pendingPulse.priority) pendingPulse = {id:gesture.id, pulse, priority};
-    } else pendingPulse = null;
+    if (playPulse(pulse)) { pendingPulse=null; return; }
+    const priority=hp===0 ? Infinity : milestone ? milestone.count : level;
+    if (!pendingPulse || priority>=pendingPulse.priority) pendingPulse={pulse,priority,at:now};
   }
-  // 有些手机要等首次抬指才允许震动。
+  // 首次触屏滑动可能要等抬指后才获得震动权限。
   function settlePulse(e) {
-    if (!pendingPulse || pendingPulse.id !== e.pointerId) return;
-    const {pulse} = pendingPulse;
-    pendingPulse = null;
-    if (e.type === 'pointerup' && navigator.userActivation?.hasBeenActive) playPulse(pulse);
+    if (!pendingPulse || !e.isTrusted) return;
+    if (e.type==='pointercancel' || e.type==='touchcancel' || performance.now()-pendingPulse.at>1200) {
+      pendingPulse=null; return;
+    }
+    if (playPulse(pendingPulse.pulse)) pendingPulse=null;
   }
-  window.addEventListener('pointerup',settlePulse);
-  window.addEventListener('pointercancel',settlePulse);
+  for (const event of ['pointerup','touchend','click','keyup','pointercancel','touchcancel'])
+    window.addEventListener(event,settlePulse,{passive:true});
   $('sound').hidden = !AudioEngine;
   $('sound').onclick = () => {
     audible = !audible; if (audible) wakeAudio();
@@ -732,17 +741,18 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     spring.power=(special ? .40 : heavy ? .31+level*.015 : slap ? .23 : .18)*(motionPref.matches ? .4 : 1); spring.dir=dir;
     shake=motionPref.matches ? 1 : special ? 16 : heavy ? 10+level*2 : slap ? 7 : 5;
     freezeUntil=Math.max(freezeUntil,now+(special ? 96 : heavy ? 55+15*level : 23));
-    if (big) { flashAt=now; slowUntil=Math.max(slowUntil,now+(special ? 570 : 365+65*level)); }
+    if (big) { flashAt=finisher ? -1e5 : now; slowUntil=Math.max(slowUntil,now+(special ? 570 : 365+65*level)); }
     if (finisher) {
-      whiteAt=now; screenFlash.classList.add('finish-flash');
-      screenFlash.style.opacity=motionPref.matches ? '.16' : '1';
+      game.classList.remove('finishing');
+      void game.offsetWidth;
+      game.classList.add('finishing');
     }
     if (special) showSurge(milestone,finisher,now);
+    vibrateHit(kind,milestone,level,now);
     burst(x,y,dir,kind,damage,milestone,level); hud(now,false); smack(kind,milestone,level);
     $('flinchFace').setAttribute('transform', !heavy && dir < 0 ? 'translate(1190 0) scale(-1 1)' : 'translate(0 0)');
     devil.dataset.hit=kind; flinchUntil=now+(big?265:slap?158:135);
     if (hp===0) devil.dataset.ko='';
-    vibrateHit(kind,milestone,level,now);
     animate($('comboOut'),[{transform:'scale(.91)'},{transform:'scale(1.29) rotate(-4deg)'},{transform:'scale(.98)'},{transform:'scale(1)'}],230);
     animate($(kind),[{transform:'scale(1.25) translateY(-2px)'},{transform:'scale(1)'}],190);
     if (hp===0) { mode='ko'; showAt=now+(special?1250:heavy?1120:860); clearGesture(); }
@@ -858,16 +868,14 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
     const stretch=1+squash+q*.085, jitter=Math.sin(s.age*100)*s.power*16*Math.exp(-s.age*14);
     poseParts(squash,s.dir,q);
     const tilt=clamp(s.x/size*110,-15,15)+s.dir*squash*18;
-    const chargeShakeX = quiet?0:Math.sin(now*.11)*q*q*3.2, chargeShakeY = quiet?0:Math.cos(now*.147)*q*q*2.4;
+    const tremor=quiet ? 0 : q*(1+2.6*q);
+    const chargeShakeX=Math.sin(held*.073)*tremor, chargeShakeY=Math.cos(held*.089)*tremor*.66;
     devil.style.transform='translate('+(s.x+jitter+chargeShakeX)+'px,'+(s.y+bob+q*4+chargeShakeY)+'px) rotate('+tilt+'deg) scale('+stretch+','+(1/stretch)+')';
     $('shadow').style.transform='translateX(-50%) scaleX('+clamp(1+s.y/size*1.6,.6,1.1)+')';
     const since=now-lastHit, amp=shake*Math.exp(-since/72);
-    const cAmp=quiet?0:q*q*7;
+    const cAmp=tremor*.27;
     camera.style.transform=(amp>.12||cAmp>.05)?'translate('+(Math.cos(since*.13)*amp+Math.sin(now*.09)*cAmp)+'px,'+(Math.sin(since*.19)*amp*.7+Math.cos(now*.13)*cAmp*.75)+'px)':'';
-    const whiteAge=now-whiteAt, white=whiteAge<325;
-    const flash=white ? clamp((325-whiteAge)/265,0,1) : .74*clamp(1-(now-flashAt)/175,0,1);
-    screenFlash.classList.toggle('finish-flash',white);
-    screenFlash.style.opacity=String(quiet ? flash*.16 : flash);
+    screenFlash.style.opacity=String(clamp(1-(now-flashAt)/175,0,1)*(quiet ? .12 : .74));
     tickCombo(now);
     if (mode==='play' && now-saidAt>5200) speak(false,now);
     paint(dt,now);
@@ -879,8 +887,8 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;p
   function reset() {
     clearGesture(); hp=HP; total=combo=best=hits=heavies=0; phase=-1; mode='play';
     delete devil.dataset.hit; delete devil.dataset.ko; flinchUntil=0; pendingPulse=null; poseParts(0,1,0);
-    lastHit=flashAt=whiteAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
-    screenFlash.classList.remove('finish-flash'); screenFlash.style.opacity='0';
+    lastHit=flashAt=-1e5; freezeUntil=slowUntil=surgeUntil=strongPulseUntil=shake=0;
+    game.classList.remove('finishing'); screenFlash.style.opacity='0';
     surge.hidden=true; sparks=[]; words=[]; rings=[]; trails=[];
     spring={x:0,y:0,vx:0,vy:0,age:1,power:0,dir:1};
     camera.inert=false; camera.style.transform=''; $('end').hidden=true;
