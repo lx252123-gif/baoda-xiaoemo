@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>老爸，生日快乐！</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 43%,#714fe3,#34299b 55%,#15154d);min-height:100vh;min-height:100svh;display:grid;place-items:center;color:white;font:600 17px/1.6 system-ui,sans-serif;text-align:center}
+form{width:min(86vw,370px);padding:30px 0}h1{margin:6px 0 0;letter-spacing:1px;line-height:1.35;font-size:clamp(30px,9vw,42px);color:#ffe568;text-shadow:0 3px #b94b37,0 6px #301768}p{margin:12px 0 22px}input,button{width:100%;font:inherit;padding:15px;border:0;text-align:center;border-radius:32px}input{color:#2b205e;background:#fffbef;letter-spacing:2px}button{cursor:pointer;margin:15px 0;color:#66290a;background:linear-gradient(#fff382,#ffba2b);box-shadow:0 5px #d86b11;font-weight:900;font-size:20px}small{display:block;font-weight:500;color:#f6ecff}svg{width:72%;filter:drop-shadow(0 14px 12px #16084a66);animation:float 2.6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-7px) rotate(3deg)}}
+</style>
+<form id="giftForm"><small>✦　寿 星 专 属　✦</small><h1>老爸，生日快乐！</h1><svg viewBox="0 0 280 225"><defs><linearGradient id="red" x2=".1" y2="1"><stop stop-color="#ff8877"/><stop offset="1" stop-color="#d90943"/></linearGradient><linearGradient id="gold"><stop stop-color="#ff9d10"/><stop offset=".5" stop-color="#fff780"/><stop offset="1" stop-color="#ffad11"/></linearGradient></defs><g fill="#ffe485" font-size="26"><text x="18" y="95">✦</text><text x="225" y="56">✧</text><text x="234" y="177">✦</text></g><g transform="rotate(-6 140 120)"><rect x="57" y="90" width="166" height="110" rx="12" fill="url(#red)"/><rect x="48" y="66" width="184" height="46" rx="11" fill="url(#red)"/><path fill="none" stroke="url(#gold)" stroke-width="16" d="M141 73C15 61 80 -33 141 73C260 61 201 -33 141 73"/><rect x="122" y="57" width="36" height="143" rx="5" fill="url(#gold)"/><text x="169" y="166" font-size="28" fill="#fff6c0">♥</text></g></svg>
+<p>儿子给你藏了一份礼物</p><input id="code" type="text" inputmode="numeric" autocomplete="off" placeholder="输入四位农历生日" required aria-label="生日口令"><button id="enter">打开惊喜　›</button><small id="tip" role="status">农历月份和日期各两位，不用输年份</small></form>
+<script>
+(function(){
+const form=document.querySelector('form'),tip=document.querySelector('#tip'),button=document.querySelector('#enter');let packet;
+form.onsubmit=async function(e){
+e.preventDefault();if(button.disabled)return;
+let pw=document.querySelector('#code').value.replace(/\s/g,'');
+if(!/^\d{4}$/.test(pw)){tip.textContent='口令是 4 位数字，月份和日期各两位。';return}
+const share=location.hash.slice(1).split(/[?&]/)[0];if(!/^[a-f0-9]{32}$/.test(share)){tip.textContent='请从儿子发的完整链接打开，记得带上 # 后面的部分。';return}pw=share+pw;
+if(!window.crypto||!crypto.subtle){tip.textContent='请点右上角的「…」，选择在浏览器中打开。';return}
+button.disabled=true;button.textContent='正在拆封…';tip.textContent='第一次要取回照片和视频，稍等一会儿';
+try{
+if(!packet){const r=await fetch('gift.bin?v=3');if(!r.ok)throw Error();let a=new Uint8Array(await r.arrayBuffer());if(a.length<9000000)throw Error();packet=a}
+let key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+let k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packet.slice(0,16),iterations:650000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['decrypt']);
+let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(16,28)},k,packet.subarray(28));
+let [html,files]=JSON.parse(new TextDecoder().decode(data));window.birthdayFiles={};
+for(let id in files){let [mime,b]=files[id],s=atob(b),v=new Uint8Array(s.length);for(let i=0;i<s.length;i++)v[i]=s.charCodeAt(i);window.birthdayFiles[id]=URL.createObjectURL(new Blob([v],{type:mime}))}
+packet=null;document.open();document.write(html);document.close()
+}catch(err){tip.textContent=err.name==='OperationError'?'生日不对哦，试试农历月日。':'加载失败，请重新打开链接，或用手机浏览器打开。';button.disabled=false;button.textContent='再试一次'}
+}
+})()
+</script></html>
